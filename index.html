@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="奇門">
+<title>奇門遁甲起盤</title>
+<meta name="claude:search" content="時家奇門遁甲起盤工具：輸入日期時間同地點，按轉盤、拆補法同真太陽時排出九宮盤，顯示八神、九星、八門、天盤地盤干、空亡同馬星，再按事類標出用神同格局，可以複製解盤指示貼去 AI。可以加到手機主畫面，離線起盤。白紙黑墨配朱紅嘅九宮格盤面，似排盤 app。又名奇門排盤、奇門盤。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14130f);--ink:light-dark(#1b1a17,#efe9dc);--mute:light-dark(#6b665c,#a39c8c);--line:light-dark(#d9d3c5,#3a362e);--red:light-dark(#c8102e,#ff5a6e);--blue:light-dark(#24407a,#8fb0ff);--panel:light-dark(#f4f1ea,#1f1d18);--cell:light-dark(#fffdf8,#1a1814)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+main{max-width:1240px;margin:0 auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+h1{font:900 clamp(32px,5vw,48px)/1.05 "Noto Serif TC",serif;margin:0 0 4px}
+header p{margin:0;color:var(--mute)}
+header{max-width:1240px;margin:0 auto 8px}
+form{display:grid;gap:14px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--cell);padding:0 16px;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);background:var(--line);gap:1px;aspect-ratio:1/1;max-width:640px;width:100%}
+.p{background:var(--cell);position:relative;padding:clamp(6px,1.4vw,12px);display:grid;grid-template-rows:auto 1fr auto;font-family:"Noto Serif TC",serif}
+.p .t{display:flex;justify-content:space-between;align-items:start;gap:4px}
+.god{font-size:clamp(13px,2.4vw,17px);color:var(--blue);font-weight:700}
+.hv{font-size:clamp(20px,4.4vw,32px);font-weight:900;line-height:1;color:var(--red)}
+.mid{display:grid;place-items:center;align-content:center;text-align:center;gap:2px}
+.star{font-size:clamp(14px,2.8vw,20px);font-weight:700}
+.door{font-size:clamp(18px,3.8vw,28px);font-weight:900;line-height:1.1}
+.door.good{color:var(--red)}
+.p .b{display:flex;justify-content:space-between;align-items:end;gap:4px}
+.pn{font-size:13px;color:var(--mute);font-family:"Noto Sans TC",sans-serif}
+.ea{font-size:clamp(18px,3.6vw,26px);font-weight:700;line-height:1}
+.tags{display:flex;gap:4px}
+.tag{font:700 13px/1 "Noto Sans TC",sans-serif;border:1.5px solid var(--red);color:var(--red);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.tag.m{border-color:var(--blue);color:var(--blue)}
+.p.c{background:var(--panel);display:grid;place-items:center;text-align:center}
+.p.c .ju{font-size:clamp(16px,3.2vw,24px);font-weight:900}
+.side{display:grid;gap:20px;align-content:start}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.pillars div{text-align:center;padding:8px 0}
+.pillars small{display:block;color:var(--mute);font-size:13px}
+.pillars b{font:900 clamp(22px,4vw,30px)/1.2 "Noto Serif TC",serif}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;max-width:640px}
+dt{color:var(--mute)}dd{margin:0}
+.note{font-size:13px;color:var(--mute)}
+.out{display:grid;gap:20px}
+.msg{color:var(--red)}
+h2{font:900 clamp(24px,3.4vw,32px)/1.1 "Noto Serif TC",serif;margin:8px 0}
+h3{font:700 18px/1.2 "Noto Serif TC",serif;margin:16px 0 6px}
+section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
+.y{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.y b{font-family:"Noto Serif TC",serif;color:var(--red)}
+.y span{font-size:15px}
+.mk{font-size:15px;margin:2px 0}
+.bad{color:var(--red)}.ok{color:var(--blue)}
+.turn{white-space:pre-wrap;background:var(--panel);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:16px}
+.turn.q{background:none;border-left:3px solid var(--blue);border-radius:0;padding:4px 12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<h1>奇門遁甲起盤</h1>
+<p>時家奇門　轉盤　拆補法　真太陽時</p>
+</header>
+<main>
+<form id="f">
+<div class="row">
+<label>日期<input type="date" id="date" required></label>
+<label>時間<input type="time" id="time" required></label>
+</div>
+<label>地點
+<select id="place"></select>
+</label>
+<div class="row">
+<label>經度（東正西負）<input type="number" id="lon" step="0.01" min="-180" max="180"></label>
+<label>時區（UTC+）<input type="number" id="tz" step="0.5" min="-12" max="14"></label>
+</div>
+<label class="chk"><input type="checkbox" id="ts" checked>校正真太陽時</label>
+<label>問事類別
+<select id="cat">
+<option>求財：正財</option><option>求財：偏財</option><option>求財：橫財</option>
+<option>事業</option><option value="感情婚姻：日干時干">感情婚姻（日干時干，同性異性皆可）</option><option value="感情婚姻：乙庚">感情婚姻（傳統乙庚）</option><option>家宅</option><option>健康</option><option>出行</option><option>其他</option>
+</select>
+</label>
+<label>問題<textarea id="q" placeholder="例如：今個月轉工順唔順利？"></textarea></label>
+<div class="btns">
+<button type="button" id="now">而家</button>
+<button type="submit" class="go">起盤</button>
+</div>
+<p class="note">預設跟你部機嘅時區同時間，夏令時會自動計。揀「自訂」可以自己填經度同時區。</p>
+</form>
+<div class="out">
+<div class="pillars" id="pil"></div>
+<div class="board" id="board" aria-label="九宮盤"></div>
+<div class="side">
+<dl id="info"></dl>
+<div class="btns" style="max-width:640px"><button type="button" id="copy">複製盤面文字</button></div>
+<p class="msg" id="msg" role="status"></p>
+</div>
+<section class="yong">
+<h2>用神</h2>
+<p class="note" id="ynote"></p>
+<div id="ylist"></div>
+<h3>各宮格局</h3>
+<div id="marks"></div>
+</section>
+<section class="ai" id="ai">
+<h2>AI 解盤</h2>
+<p class="note">呢個版本唔喺 Claude 入面。㩒下面個掣複製成個解盤指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/97fCn3UoY38Gjj7LBdQcYX">Claude 版本</a>解盤。</p>
+<div class="btns" style="max-width:640px"><button type="button" class="go" id="askcopy">複製解盤指示</button></div>
+<p class="note" id="aimsg" role="status"></p>
+</section>
+</div>
+</main>
+</div>
+<script src="lunar.js"></script>
+<script src="qimen.js"></script>
+<script src="rules.js"></script>
+<script>
+{
+const PLACES=[['跟裝置時區（自動）',null,null],['香港',114.17,'Asia/Hong_Kong'],['倫敦',-0.13,'Europe/London'],['曼徹斯特',-2.24,'Europe/London'],['伯明翰',-1.90,'Europe/London'],['愛丁堡',-3.19,'Europe/London'],['澳門',113.54,'Asia/Macau'],['深圳',114.06,'Asia/Shanghai'],['廣州',113.26,'Asia/Shanghai'],['台北',121.56,'Asia/Taipei'],['上海',121.47,'Asia/Shanghai'],['北京',116.40,'Asia/Shanghai'],['新加坡',103.82,'Asia/Singapore'],['吉隆坡',101.69,'Asia/Kuala_Lumpur'],['東京',139.69,'Asia/Tokyo'],['悉尼',151.21,'Australia/Sydney'],['溫哥華',-123.12,'America/Vancouver'],['多倫多',-79.38,'America/Toronto'],['紐約',-74.01,'America/New_York'],['自訂',null,null]];
+const ZONE_LON={'Europe/London':-0.13,'Asia/Hong_Kong':114.17,'Asia/Macau':113.54,'Asia/Shanghai':116.40,'Asia/Taipei':121.56,'Asia/Singapore':103.82,'Asia/Kuala_Lumpur':101.69,'Asia/Tokyo':139.69,'Australia/Sydney':151.21,'America/Vancouver':-123.12,'America/Toronto':-79.38,'America/New_York':-74.01,'Europe/Paris':2.35,'Europe/Berlin':13.40,'Europe/Dublin':-6.26,'America/Los_Angeles':-118.24,'Australia/Melbourne':144.96};
+const devZone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ''}})();
+const zoneOffset=(zone,y,m,d,h,mi)=>{ // 該時區喺嗰個鐘數嘅 UTC 偏移（小時，含夏令時）
+ try{const guess=Date.UTC(y,m-1,d,h,mi);const parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date(guess));const g=t=>+parts.find(x=>x.type===t).value;const asUtc=Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'));return Math.round((asUtc-guess)/36e5*4)/4}catch(e){return null}
+};
+const GOOD=['開門','休門','生門'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const store={get(){try{return JSON.parse(localStorage.getItem('qimen-form')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('qimen-form',JSON.stringify(v))}catch(e){}}};
+$('place').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${p[0]}${i===0&&devZone?'：'+devZone:''}</option>`).join('');
+const setNow=()=>{const d=new Date();$('date').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('time').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`;syncTz()};
+const curZone=()=>{const i=+$('place').value;if(i===0)return devZone||null;return PLACES[i][2]||null};
+const applyPlace=()=>{const i=+$('place').value,p=PLACES[i];if(i===0){$('lon').value=ZONE_LON[devZone]??+(-new Date().getTimezoneOffset()/60*15).toFixed(2)}else if(p[1]!==null)$('lon').value=p[1];syncTz()};
+const syncTz=()=>{const z=curZone();if(!z||!$('date').value||!$('time').value)return;const [y,m,d]=$('date').value.split('-').map(Number),[h,mi]=$('time').value.split(':').map(Number);const o=zoneOffset(z,y,m,d,h,mi);if(o!=null)$('tz').value=o};
+['date','time'].forEach(id=>$(id).addEventListener('change',syncTz));
+$('place').addEventListener('change',applyPlace);
+['lon','tz'].forEach(id=>$(id).addEventListener('input',()=>{$('place').value=PLACES.length-1}));
+const saved=store.get();
+setNow();
+const si=PLACES.findIndex(p=>p[0]===saved.placeName);$('place').value=si>=0?si:0;applyPlace();
+if(si===PLACES.length-1&&saved.lon!=null){$('lon').value=saved.lon;$('tz').value=saved.tz}
+if(saved.ts!=null)$('ts').checked=saved.ts;
+if(saved.cat)$('cat').value=saved.cat;if(!$('cat').value)$('cat').selectedIndex=0;
+let last=null;
+const cell=(x,c)=>{
+ if(x.palace===5)return `<div class="p c"><div><div class="pn">中五宮</div><div class="ea">${x.earth}</div><div class="pn">寄坤二</div><div class="ju">${c.juName}</div></div></div>`;
+ const tags=(x.kong?'<span class="tag" title="空亡">空</span>':'')+(x.horse?'<span class="tag m" title="馬星">馬</span>':'');
+ return `<div class="p"><div class="t"><span class="god">${x.god}</span><span class="hv">${x.heaven.join('')}</span></div>
+ <div class="mid"><span class="star">${x.star.join('　')}</span><span class="door${GOOD.includes(x.door)?' good':''}">${x.door}</span></div>
+ <div class="b"><span class="pn">${x.name}${'一二三四五六七八九'[x.palace-1]}</span><span class="tags">${tags}</span><span class="ea">${x.earth}</span></div></div>`;
+};
+const draw=()=>{
+ syncTz();
+ const [y,m,d]=$('date').value.split('-').map(Number),[h,mi]=$('time').value.split(':').map(Number);
+ const opt={year:y,month:m,day:d,hour:h,minute:mi,longitude:+$('lon').value,tzOffset:+$('tz').value,trueSolar:$('ts').checked};
+ store.set({placeName:PLACES[$('place').value][0],lon:$('lon').value,tz:$('tz').value,ts:$('ts').checked,cat:$('cat').value});
+ try{
+  const c=Qimen.chart(opt);last=c;$('msg').textContent='';
+  $('pil').innerHTML=[['年',c.pillars.year],['月',c.pillars.month],['日',c.pillars.day],['時',c.pillars.hour]].map(([k,v])=>`<div><small>${k}柱</small><b>${v}</b></div>`).join('');
+  $('board').innerHTML=[4,9,2,3,5,7,8,1,6].map(p=>cell(c.palaces[p],c)).join('');
+  const rows=[['鐘錶時間',c.clockTime],['真太陽時',c.trueSolarTime||'未校正'],['節氣',`${c.term}（${c.termTime} 北京時間）`],['局',`${c.juName}，${c.yuan}，符頭${c.futou}`],['旬首',`${c.xun}${c.xunYi}`],['值符',`${c.zhiFu}，落${c.palaces[c.zhiFuPalace].name}${c.zhiFuPalace}宮`],['值使',`${c.zhiShi}，落${c.palaces[c.zhiShiPalace].name}${c.zhiShiPalace}宮`],['空亡',c.kong.join('')],['馬星',c.horse]];
+  $('info').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  renderYong();resetAI();
+ }catch(e){$('msg').textContent='起盤失敗：'+e.message}
+};
+$('f').addEventListener('submit',e=>{e.preventDefault();draw()});
+$('now').addEventListener('click',()=>{setNow();draw()});
+$('cat').addEventListener('change',()=>{store.set({...store.get(),cat:$('cat').value});if(last){renderYong();resetAI()}});
+$('copy').addEventListener('click',async()=>{
+ if(!last)return;
+ const txt=`問事類別：${$('cat').value}\n問題：${$('q').value||'（未填）'}\n`+Qimen.toText(last)+'\n\n'+QimenRules.toText(ana,last);
+ try{await navigator.clipboard.writeText(txt);$('msg').textContent='已複製'}catch(e){$('msg').textContent='瀏覽器唔畀複製，請手動揀選文字'}
+});
+const tone=m=>/凶|迫|擊刑|入墓|空亡|反吟|受制/.test(m)?'bad':/吉/.test(m)?'ok':'';
+let ana=null;
+function renderYong(){
+ ana=QimenRules.analyse(last,$('cat').value);
+ $('ynote').textContent=ana.note;
+ $('ylist').innerHTML=ana.yong.map(y=>y.detail.length?y.detail.map(d=>`<div class="y"><b>${y.label}</b><span>落${d.name}，${d.god}・${d.star}・${d.door}，天盤${d.heaven}／地盤${d.earth}${d.season?`，${d.season}`:''}${d.marks.length?'<br>'+d.marks.map(m=>`<span class="${tone(m)}">${m}</span>`).join('、'):''}</span></div>`).join(''):`<div class="y"><b>${y.label}</b><span>盤中未見</span></div>`).join('');
+ $('marks').innerHTML=Object.entries(ana.allMarks).map(([p,m])=>`<p class="mk">${last.palaces[p].name}${p}宮：${m.map(x=>`<span class="${tone(x)}">${x}</span>`).join('、')}</p>`).join('')||'<p class="mk">無特別格局</p>';
+}
+const SYS=`你係一位精通時家奇門遁甲（轉盤、拆補法）嘅解盤師，用通行取用神方法。請用香港粵語書面語（繁體中文）回答。
+解盤要求：
+1. 先用一兩句講結論（吉、平、凶，同埋最關鍵嘅原因）。
+2. 用神分析：逐個用神講落宮、旺衰、星門神干嘅組合、格局（門迫、擊刑、入墓、空亡、伏吟反吟、奇儀組合），同日干與用神之間嘅生克關係（以宮五行同干五行判斷）。
+3. 應期：按空亡、馬星、用神落宮地支等推算可能嘅時間。
+4. 實際建議：具體可以點做、要避乜。
+只根據盤面資料推斷，唔好虛構盤上冇嘅星門干。唔確定嘅地方講明。最後一句提醒：術數只供參考，重大決定要結合實際情況。`;
+function resetAI(){$('aimsg').textContent=''}
+$('askcopy').addEventListener('click',async()=>{
+ if(!last)return;
+ const q=$('q').value.trim()||'（未有具體問題，請按事類作整體分析）';
+ const txt=`${SYS}\n\n【問題】${q}\n【事類】${$('cat').value}\n\n【盤面】\n${Qimen.toText(last)}\n\n【用神與格局（程式標記）】\n${QimenRules.toText(ana,last)}`;
+ try{await navigator.clipboard.writeText(txt);$('aimsg').textContent='已複製，可以貼去 AI 對話。'}catch(e){$('aimsg').textContent='瀏覽器唔畀複製。'}
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();
+}
+</script>
+</body>
+</html>
