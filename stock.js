@@ -38,6 +38,15 @@
     { name: '表面風光內裏空', good: false, star: ['天英'], door: ['杜門'], god: ['六合', '太陰'] },
     { name: '本金綁死', good: false, star: ['天任', '天芮'], door: ['生門'], god: ['螣蛇'] },
   ];
+  // 奇儀組合（天盤干＋地盤干）
+  const PAIRS = {
+    戊丙: ['青龍返首', 1], 丙戊: ['飛鳥跌穴', 1], 乙辛: ['青龍逃走', -1], 辛乙: ['白虎猖狂', -1],
+    丙庚: ['熒入太白', -1], 庚丙: ['太白入熒', -1], 丁癸: ['朱雀投江', -1], 癸丁: ['螣蛇夭矯', -1],
+    庚癸: ['大格', -1], 庚壬: ['小格', -1], 庚己: ['刑格', -1], 庚庚: ['戰格', -1], 丙丙: ['月奇悖師', -1],
+    乙丙: ['奇儀順遂', 1], 乙丁: ['奇儀相佐', 1], 丙乙: ['日月並行', 1], 丙丁: ['星奇朱雀', 1], 丁乙: ['人遁吉格', 1], 丁丙: ['星隨月轉', 1],
+    壬戊: ['小蛇化龍', 1], 癸戊: ['天乙會合', 1], 戊癸: ['青龍華蓋', 1], 庚戊: ['天乙伏宮', -1], 辛戊: ['困龍被傷', -1], 戊壬: ['青龍入天牢', -1], 戊辛: ['青龍折足', -1], 戊庚: ['值符飛宮', -1],
+  };
+  const pairsIn = (x) => x.heaven.map((h) => PAIRS[h + x.earth] && { text: `${h}加${x.earth}：${PAIRS[h + x.earth][0]}`, pt: PAIRS[h + x.earth][1] }).filter(Boolean);
   const comboText = (k) => `${k.star.join('/')}＋${k.door.join('/')}＋${k.god.join('/')}`;
 
   function stemOfPillar(gz) {
@@ -96,17 +105,21 @@
     const dayStem = stemOfPillar(c.pillars.day), hourStem = stemOfPillar(c.pillars.hour);
     const self = findStem(c, dayStem), stock = findStem(c, hourStem);
     const ret = outer(c).find((x) => x.door === '生門');
+    const shang = outer(c).find((x) => x.door === '傷門');
     const ben = findStem(c, '戊');
     const kai = outer(c).find((x) => x.door === '開門');
-    const reasons = []; // {pt, text}
-    const add = (pt, text) => { if (pt) reasons.push({ pt, text }); };
+    const reasons = []; // {pt, text, scope: both|long|short}
+    let scope = 'both';
+    const add = (pt, text) => { if (pt) reasons.push({ pt, text, scope }); };
     const roles = [
       { key: 'self', role: '自己', label: `日干（${dayStem}）`, x: self, stem: dayStem },
       { key: 'stock', role: '股票', label: `時干（${hourStem}）`, x: stock, stem: hourStem },
-      { key: 'ret', role: '回報', label: '生門', x: ret, stem: null },
+      { key: 'ret', role: '回報', label: '生門（正財）', x: ret, stem: null },
+      { key: 'pian', role: '偏財', label: '傷門（偏財）', x: shang, stem: null },
     ];
     const palaces = roles.map((r) => {
       const x = r.x;
+      scope = r.key === 'ret' ? 'long' : r.key === 'pian' ? 'short' : 'both';
       const sym = [];
       const p1 = STAR_PT[x.star[0]] || 0, p2 = DOOR_PT[x.door] || 0, p3 = GOD_PT[x.god] || 0;
       for (const t of [x.star[0], x.door, x.god]) if (SYMBOL[t]) sym.push(`${t}（${SYMBOL[t]}）`);
@@ -119,15 +132,22 @@
       let season = null;
       if (r.key === 'self') { season = wangShuai(STEM_WX[r.stem], mz); add(/[旺相]/.test(season) ? 0.5 : /[囚死]/.test(season) ? -0.5 : 0, `日干${r.stem}於${mz}月${season}`); }
       if (r.key === 'ret') { season = wangShuai('土', mz); add(/[旺相]/.test(season) ? 0.5 : /[囚死]/.test(season) ? -0.5 : 0, `生門（土）於${mz}月${season}`); }
-      return { ...r, palace: x.palace, name: pname(x), star: x.star.join('/'), door: x.door, god: x.god, heaven: x.heaven.join(''), earth: x.earth,
+      if (r.key === 'pian') {
+        season = wangShuai('木', mz); add(/[旺相]/.test(season) ? 0.5 : /[囚死]/.test(season) ? -0.5 : 0, `傷門（木）於${mz}月${season}`);
+        if (SHENG[PALACE_WX[x.palace]] === '木') add(0.5, `傷門得宮生（${x.name}${PALACE_WX[x.palace]}生木）`);
+      }
+      const prs = (r.key === 'ret' || r.key === 'pian') ? pairsIn(x) : [];
+      for (const q of prs) add(q.pt, `${r.role}宮${q.text}（${q.pt > 0 ? '吉' : '凶'}）`);
+      return { pairs: prs, ...r, palace: x.palace, name: pname(x), star: x.star.join('/'), door: x.door, god: x.god, heaven: x.heaven.join(''), earth: x.earth,
         kong: x.kong, horse: x.horse, symbols: sym, combos: cb.full.map((k) => ({ name: k.name, good: k.good, text: comboText(k) })),
         partial: cb.part.map(({ k, miss }) => ({ name: k.name, good: k.good, miss })), defects: df, season };
     });
 
     // 三宮生克
-    const rRet = relation(ret, self), rStock = relation(stock, self);
-    add(REL_RETURN[rRet][0], REL_RETURN[rRet][1]);
-    add(REL_STOCK[rStock][0], REL_STOCK[rStock][1]);
+    const rRet = relation(ret, self), rStock = relation(stock, self), rPian = relation(shang, self);
+    scope = 'long'; add(REL_RETURN[rRet][0], REL_RETURN[rRet][1]);
+    scope = 'short'; add(REL_RETURN[rPian][0], REL_RETURN[rPian][1].replace(/生門宮/g, '傷門宮').replace('財來就我', '偏財生我').replace('為財所困', '偏財克我').replace('生門與', '傷門與').replace('財在身邊', '偏財在身邊'));
+    scope = 'both'; add(REL_STOCK[rStock][0], REL_STOCK[rStock][1]);
 
     // 戊：本金
     let benPt = 0; const benNotes = [];
@@ -171,32 +191,38 @@
     if (ben && ben.kong) yingqi.push(`戊（本金）空亡：資金未到位或虛`);
     if (self.palace === stock.palace) notes.push('日干時干同宮：自己同股票關係密切，結果主要睇呢一宮');
 
-    const score = Math.round(reasons.reduce((s, r) => s + r.pt, 0) * 2) / 2;
-    const verdict = score >= 2 ? '進取' : score <= -2 ? '保守' : '觀望';
+    const sum = (f) => Math.round(reasons.filter(f).reduce((s, r) => s + r.pt, 0) * 2) / 2;
+    const judge = (v) => (v >= 2 ? '進取' : v <= -2 ? '保守' : '觀望');
+    const score = sum((r) => r.scope !== 'short'), shortScore = sum((r) => r.scope !== 'long');
+    const verdict = judge(score), shortVerdict = judge(shortScore);
     const goodCombo = palaces.some((p) => p.combos.some((k) => k.good));
     const badCombo = palaces.some((p) => p.combos.some((k) => !k.good));
     return {
-      dayStem, hourStem, palaces, relation: { ret: rRet, stock: rStock },
+      dayStem, hourStem, palaces, relation: { ret: rRet, stock: rStock, pian: rPian },
       ben: ben ? { name: pname(ben), notes: benNotes, pt: benPt } : null,
       kai: kai ? { name: pname(kai), notes: kaiNotes, pt: kaiPt } : null,
-      fu, fan, notes, yingqi, reasons, score, verdict, goodCombo, badCombo,
+      fu, fan, notes, yingqi, reasons, score, verdict, shortScore, shortVerdict, goodCombo, badCombo,
     };
   }
 
   function toText(a) {
-    const L = [`【股票投資判斷】綜合：${a.verdict}（${a.score >= 0 ? '+' : ''}${a.score} 分；≥+2 進取、≤−2 保守，其餘觀望）`];
+    const sg = (v) => `${v >= 0 ? '+' : ''}${v}`;
+    const L = [`【股票投資判斷】中長線（生門正財為主）：${a.verdict}（${sg(a.score)} 分）；短炒（傷門偏財為主）：${a.shortVerdict}（${sg(a.shortScore)} 分）。≥+2 進取、≤−2 保守，其餘觀望。`,
+      '（傷門偏財係補充派別睇法；傷門亦主傷損，短炒必須設止蝕。）'];
     for (const p of a.palaces) {
       L.push(`・${p.role}宮＝${p.label}落${p.name}：${p.star}、${p.door}、${p.god}，天盤${p.heaven}／地盤${p.earth}` +
         (p.defects.length ? `；${p.defects.join('、')}` : '') + (p.horse ? '；馬星' : '') + (p.season ? `；${p.season}` : '') +
         (p.combos.length ? `；成「${p.combos.map((k) => k.name).join('」「')}」` : '') +
-        (p.partial.length ? `；近似${p.partial.map((k) => `「${k.name}」(缺${k.miss})`).join('')}` : ''));
+        (p.partial.length ? `；近似${p.partial.map((k) => `「${k.name}」(缺${k.miss})`).join('')}` : '') +
+        (p.pairs && p.pairs.length ? `；${p.pairs.map((q) => q.text).join('、')}` : ''));
     }
-    L.push(`・生克：生門宮對日干宮＝${a.relation.ret}；時干宮對日干宮＝${a.relation.stock}`);
+    L.push(`・生克：生門宮對日干宮＝${a.relation.ret}；傷門宮對日干宮＝${a.relation.pian}；時干宮對日干宮＝${a.relation.stock}`);
     if (a.ben) L.push(`・戊（本金）落${a.ben.name}：${a.ben.notes.join('、') || '平穩'}`);
     if (a.kai) L.push(`・開門（大市／公司）落${a.kai.name}：${a.kai.notes.join('、') || '平'}`);
     for (const n of a.notes) L.push(`・${n}`);
     for (const y of a.yingqi) L.push(`・應期：${y}`);
-    L.push('計分明細：' + a.reasons.map((r) => `${r.text}（${r.pt > 0 ? '+' : ''}${r.pt}）`).join('；'));
+    const SC = { both: '兩者', long: '中長線', short: '短炒' };
+    L.push('計分明細：' + a.reasons.map((r) => `[${SC[r.scope]}] ${r.text}（${sg(r.pt)}）`).join('；'));
     return L.join('\n');
   }
 
@@ -204,7 +230,8 @@
 核心符號：傷門＝大投資、競爭力；生門＝獲利；死門＝損失；驚門＝波動、突然；天蓬＝賭博、冒險；天芮＝問題；白虎＝壞消息；螣蛇＝糾纏、反覆。
 可以進取嘅組合（同一宮內星＋門＋神）：穩陣累積＝天心/天任＋傷門/生門＋值符/太陰；冒險＝天蓬＋傷門/生門＋六合；智識及技術＝天輔＋傷門/生門＋太陰；時機精準＝天沖＋九天＋傷門/生門。
 保守為上嘅組合：蝕錢格局＝天芮＋死門/驚門＋玄武；壞消息＝天柱＋驚門＋白虎/螣蛇；表面風光內裏空＝天英＋杜門＋六合/太陰；本金綁死＝天任/天芮＋生門＋螣蛇。
-再加：三宮之間生克（生門宮生或被日干宮克為得財，生門宮克日干宮為財難得）；用神逢空亡、入墓、擊刑、門迫要扣分，空亡待填實為應期；戊（本金）受傷主蝕本；日干同生門旺衰。`;
+再加：三宮之間生克（生門宮生或被日干宮克為得財，生門宮克日干宮為財難得）；用神逢空亡、入墓、擊刑、門迫要扣分，空亡待填實為應期；戊（本金）受傷主蝕本；日干同生門旺衰。
+傷門偏財（補充派別）：傷門宮當偏財（投機、短炒嘅錢），睇傷門宮對日干宮生克（生我加分、克我扣分）、門得宮生或門迫、空亡、星門神組合、奇儀吉凶格（例如壬加戊小蛇化龍）。中長線以生門正財為主，短炒以傷門偏財為主，分開結論；傷門亦主傷損，短炒要設止蝕。`;
 
   return { analyse, toText, COMBOS, METHOD };
 });
