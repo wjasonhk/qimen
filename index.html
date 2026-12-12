@@ -77,6 +77,25 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 .mk{font-size:15px;margin:2px 0}
 .bad{color:var(--red)}.ok{color:var(--blue)}
 .turn{white-space:pre-wrap;background:var(--panel);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:16px}
+.vd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 10px}
+.vd b{font:900 clamp(30px,5vw,42px)/1 "Noto Serif TC",serif}
+.vd b.v1{color:var(--red)}.vd b.v2{color:var(--mute)}.vd b.v3{color:var(--blue)}
+.vd span{color:var(--mute)}
+.sp{display:grid;grid-template-columns:5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sp b{font-family:"Noto Serif TC",serif}
+.rs{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:3px 0;border-bottom:1px dotted var(--line)}
+.rs i{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p .role{position:absolute;left:50%;top:-1px;transform:translateX(-50%);font:700 12px/1 "Noto Sans TC",sans-serif;color:#fff;padding:3px 6px;border-radius:0 0 6px 6px}
+.p.r-self{box-shadow:inset 0 0 0 3px var(--blue)}.p.r-self .role{background:var(--blue)}
+.p.r-stock{box-shadow:inset 0 0 0 3px var(--ink)}.p.r-stock .role{background:var(--ink);color:var(--bg)}
+.p.r-ret{box-shadow:inset 0 0 0 3px var(--red)}.p.r-ret .role{background:var(--red)}
+.p.r-self.r-stock .role,.p.r-self.r-ret .role,.p.r-stock.r-ret .role{background:var(--mute);color:#fff}
+.lg{width:100%;border-collapse:collapse;font-size:14px}
+.lg th,.lg td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lg select,.lg input{min-height:36px;padding:4px 6px;font-size:14px}
+.lg input{width:5em}
+.lg button{min-height:36px;padding:0 10px}
+.wrap{overflow-x:auto}
 .turn.q{background:none;border-left:3px solid var(--blue);border-radius:0;padding:4px 12px;color:var(--mute)}
 </style>
 </head>
@@ -103,10 +122,11 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 <label class="chk"><input type="checkbox" id="ts" checked>校正真太陽時</label>
 <label>問事類別
 <select id="cat">
-<option>求財：正財</option><option>求財：偏財</option><option>求財：橫財</option>
+<option>求財：正財</option><option>求財：偏財</option><option>求財：橫財</option><option>股票投資</option>
 <option>事業</option><option value="感情婚姻：日干時干">感情婚姻（日干時干，同性異性皆可）</option><option value="感情婚姻：乙庚">感情婚姻（傳統乙庚）</option><option>家宅</option><option>健康</option><option>出行</option><option>其他</option>
 </select>
 </label>
+<label id="stkrow" hidden>股票名稱／代號<input id="stk" placeholder="例如：0700 騰訊"></label>
 <label>問題<textarea id="q" placeholder="例如：今個月轉工順唔順利？"></textarea></label>
 <div class="btns">
 <button type="button" id="now">而家</button>
@@ -129,6 +149,20 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 <h3>各宮格局</h3>
 <div id="marks"></div>
 </section>
+<section class="stock" id="ssec" hidden>
+<h2>股票投資判斷</h2>
+<div class="vd" id="svd"></div>
+<div id="spal"></div>
+<h3>計分明細</h3>
+<div id="sreason"></div>
+<p class="note">日干宮＝自己，時干宮＝股票，生門宮＝回報；再睇戊（本金）、開門（大市／公司）、馬星。口訣組合每個 ±2 分；星門神逐個加減；空亡、入墓、擊刑、門迫各 −1；三宮生克、旺衰、伏吟反吟另計。總分 +2 或以上進取，−2 或以下保守，其餘觀望。術數只作參考，入市要配合基本面同止蝕。</p>
+<div class="btns"><button type="button" id="slog">記錄呢次判斷</button></div>
+<h3>問事記錄</h3>
+<p class="note" id="sstat"></p>
+<div class="wrap" id="slogs"></div>
+<div class="btns"><button type="button" id="scsv">複製記錄（CSV）</button></div>
+<p class="note" id="slmsg" role="status"></p>
+</section>
 <section class="ai" id="ai">
 <h2>AI 解盤</h2>
 <p class="note">呢個版本唔喺 Claude 入面。㩒下面個掣複製成個解盤指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/97fCn3UoY38Gjj7LBdQcYX">Claude 版本</a>解盤。</p>
@@ -141,6 +175,7 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 <script src="lunar.js"></script>
 <script src="qimen.js"></script>
 <script src="rules.js"></script>
+<script src="stock.js"></script>
 <script>
 {
 const PLACES=[['跟裝置時區（自動）',null,null],['香港',114.17,'Asia/Hong_Kong'],['倫敦',-0.13,'Europe/London'],['曼徹斯特',-2.24,'Europe/London'],['伯明翰',-1.90,'Europe/London'],['愛丁堡',-3.19,'Europe/London'],['澳門',113.54,'Asia/Macau'],['深圳',114.06,'Asia/Shanghai'],['廣州',113.26,'Asia/Shanghai'],['台北',121.56,'Asia/Taipei'],['上海',121.47,'Asia/Shanghai'],['北京',116.40,'Asia/Shanghai'],['新加坡',103.82,'Asia/Singapore'],['吉隆坡',101.69,'Asia/Kuala_Lumpur'],['東京',139.69,'Asia/Tokyo'],['悉尼',151.21,'Australia/Sydney'],['溫哥華',-123.12,'America/Vancouver'],['多倫多',-79.38,'America/Toronto'],['紐約',-74.01,'America/New_York'],['自訂',null,null]];
@@ -171,7 +206,7 @@ let last=null;
 const cell=(x,c)=>{
  if(x.palace===5)return `<div class="p c"><div><div class="pn">中五宮</div><div class="ea">${x.earth}</div><div class="pn">寄坤二</div><div class="ju">${c.juName}</div></div></div>`;
  const tags=(x.kong?'<span class="tag" title="空亡">空</span>':'')+(x.horse?'<span class="tag m" title="馬星">馬</span>':'');
- return `<div class="p"><div class="t"><span class="god">${x.god}</span><span class="hv">${x.heaven.join('')}</span></div>
+ return `<div class="p" data-p="${x.palace}"><div class="t"><span class="god">${x.god}</span><span class="hv">${x.heaven.join('')}</span></div>
  <div class="mid"><span class="star">${x.star.join('　')}</span><span class="door${GOOD.includes(x.door)?' good':''}">${x.door}</span></div>
  <div class="b"><span class="pn">${x.name}${'一二三四五六七八九'[x.palace-1]}</span><span class="tags">${tags}</span><span class="ea">${x.earth}</span></div></div>`;
 };
@@ -194,7 +229,7 @@ $('now').addEventListener('click',()=>{setNow();draw()});
 $('cat').addEventListener('change',()=>{store.set({...store.get(),cat:$('cat').value});if(last){renderYong();resetAI()}});
 $('copy').addEventListener('click',async()=>{
  if(!last)return;
- const txt=`問事類別：${$('cat').value}\n問題：${$('q').value||'（未填）'}\n`+Qimen.toText(last)+'\n\n'+QimenRules.toText(ana,last);
+ const txt=`問事類別：${$('cat').value}\n${stockLine()}問題：${$('q').value||'（未填）'}\n`+Qimen.toText(last)+'\n\n'+QimenRules.toText(ana,last)+(isStock()?'\n\n'+QimenStock.toText(sa):'');
  try{await navigator.clipboard.writeText(txt);$('msg').textContent='已複製'}catch(e){$('msg').textContent='瀏覽器唔畀複製，請手動揀選文字'}
 });
 const tone=m=>/凶|迫|擊刑|入墓|空亡|反吟|受制/.test(m)?'bad':/吉/.test(m)?'ok':'';
@@ -204,7 +239,57 @@ function renderYong(){
  $('ynote').textContent=ana.note;
  $('ylist').innerHTML=ana.yong.map(y=>y.detail.length?y.detail.map(d=>`<div class="y"><b>${y.label}</b><span>落${d.name}，${d.god}・${d.star}・${d.door}，天盤${d.heaven}／地盤${d.earth}${d.season?`，${d.season}`:''}${d.marks.length?'<br>'+d.marks.map(m=>`<span class="${tone(m)}">${m}</span>`).join('、'):''}</span></div>`).join(''):`<div class="y"><b>${y.label}</b><span>盤中未見</span></div>`).join('');
  $('marks').innerHTML=Object.entries(ana.allMarks).map(([p,m])=>`<p class="mk">${last.palaces[p].name}${p}宮：${m.map(x=>`<span class="${tone(x)}">${x}</span>`).join('、')}</p>`).join('')||'<p class="mk">無特別格局</p>';
+ renderStock();
 }
+// 股票投資
+const isStock=()=>$('cat').value==='股票投資';
+const stockLine=()=>isStock()?`股票：${$('stk').value.trim()||'（未填）'}\n`:'';
+const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+let sa=null;
+const VCLS={進取:'v1',觀望:'v2',保守:'v3'};
+function renderStock(){
+ const on=isStock();$('ssec').hidden=!on;$('stkrow').hidden=!on;
+ document.querySelectorAll('#board .p').forEach(el=>{el.classList.remove('r-self','r-stock','r-ret');el.querySelector('.role')?.remove()});
+ if(!on||!last){sa=null;return}
+ sa=QimenStock.analyse(last);
+ const tagMap={};
+ for(const p of sa.palaces){const el=document.querySelector(`#board .p[data-p="${p.palace}"]`);if(!el)continue;el.classList.add('r-'+p.key);(tagMap[p.palace]=tagMap[p.palace]||[]).push(p.role)}
+ for(const [p,r] of Object.entries(tagMap)){const el=document.querySelector(`#board .p[data-p="${p}"]`);const t=document.createElement('span');t.className='role';t.textContent=r.join('・');el.appendChild(t)}
+ $('svd').innerHTML=`<b class="${VCLS[sa.verdict]}">${sa.verdict}</b><span>總分 ${sa.score>0?'+':''}${sa.score}</span>`;
+ $('spal').innerHTML=sa.palaces.map(p=>`<div class="sp"><b>${p.role}宮</b><span>${p.label}落${p.name}：${p.star}・${p.door}・${p.god}，天盤${p.heaven}／地盤${p.earth}${p.season?`，${p.season}`:''}${p.horse?'，馬星':''}`+
+  (p.combos.length?'<br>'+p.combos.map(k=>`<span class="${k.good?'ok':'bad'}">成「${k.name}」（${k.text}）</span>`).join('、'):'')+
+  (p.partial.length?`<br><span class="note">近似：${p.partial.map(k=>`${k.name}（缺${k.miss}）`).join('、')}</span>`:'')+
+  (p.defects.length?'<br>'+p.defects.map(d=>`<span class="bad">${d}</span>`).join('、'):'')+
+  (p.symbols.length?`<br><span class="note">${p.symbols.join('；')}</span>`:'')+`</span></div>`).join('')+
+  `<div class="sp"><b>生克</b><span>生門宮對日干宮：${sa.relation.ret}；時干宮對日干宮：${sa.relation.stock}</span></div>`+
+  (sa.ben?`<div class="sp"><b>本金</b><span>戊落${sa.ben.name}：${sa.ben.notes.join('、')||'平穩'}</span></div>`:'')+
+  (sa.kai?`<div class="sp"><b>大市</b><span>開門落${sa.kai.name}：${sa.kai.notes.join('、')||'平'}</span></div>`:'')+
+  (sa.notes.length?`<div class="sp"><b>動態</b><span>${sa.notes.join('<br>')}</span></div>`:'')+
+  (sa.yingqi.length?`<div class="sp"><b>應期</b><span>${sa.yingqi.join('<br>')}</span></div>`:'');
+ $('sreason').innerHTML=sa.reasons.map(r=>`<div class="rs"><span>${r.text}</span><i class="${r.pt>0?'ok':'bad'}">${r.pt>0?'+':''}${r.pt}</i></div>`).join('');
+}
+const LOGK='qimen-stock-log';
+const logs={get(){try{return JSON.parse(localStorage.getItem(LOGK)||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem(LOGK,JSON.stringify(v))}catch(e){$('slmsg').textContent='呢個瀏覽器存唔到記錄'}}};
+const HIT={進取:'升',保守:'跌',觀望:'橫行'};
+function renderLogs(){
+ const L=logs.get();
+ const done=L.filter(x=>x.outcome);const hit=done.filter(x=>HIT[x.verdict]===x.outcome).length;
+ $('sstat').textContent=L.length?`共 ${L.length} 次，已填結果 ${done.length} 次${done.length?`，判斷同實際相符 ${hit} 次（${Math.round(hit/done.length*100)}%）`:''}。進取對升、保守對跌、觀望對橫行。`:'未有記錄。起完盤㩒「記錄呢次判斷」，之後返嚟填實際升跌，就可以睇準確度。';
+ $('slogs').innerHTML=L.length?`<table class="lg"><thead><tr><th>起盤時間</th><th>股票</th><th>判斷</th><th>實際</th><th>幅度%</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${esc(x.time)}</td><td>${esc(x.stock||'—')}</td><td>${x.verdict} ${x.score>0?'+':''}${x.score}</td><td><select data-i="${i}" data-k="outcome" aria-label="實際結果"><option value="">未知</option>${['升','跌','橫行'].map(o=>`<option${x.outcome===o?' selected':''}>${o}</option>`).join('')}</select></td><td><input data-i="${i}" data-k="pct" inputmode="decimal" aria-label="幅度" value="${esc(x.pct||'')}"></td><td><button type="button" data-del="${i}" aria-label="刪除">刪</button></td></tr>`).join('')}</tbody></table>`:'';
+}
+$('slogs').addEventListener('change',e=>{const t=e.target;if(t.dataset.i==null)return;const L=logs.get();L[+t.dataset.i][t.dataset.k]=t.value;logs.set(L);renderLogs()});
+$('slogs').addEventListener('click',e=>{const i=e.target.dataset?.del;if(i==null)return;const L=logs.get();L.splice(+i,1);logs.set(L);renderLogs()});
+$('slog').addEventListener('click',()=>{
+ if(!sa||!last)return;const L=logs.get();
+ L.unshift({time:last.clockTime.replace(/ \(.*\)$/,''),stock:$('stk').value.trim(),q:$('q').value.trim(),verdict:sa.verdict,score:sa.score,combos:sa.palaces.flatMap(p=>p.combos.map(k=>p.role+':'+k.name)).join(' '),outcome:'',pct:'',saved:new Date().toISOString()});
+ logs.set(L);renderLogs();$('slmsg').textContent='已記錄';
+});
+$('scsv').addEventListener('click',async()=>{
+ const L=logs.get();const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ const csv=['起盤時間,股票,問題,判斷,分數,組合,實際,幅度%,記錄時間',...L.map(x=>[x.time,x.stock,x.q,x.verdict,x.score,x.combos,x.outcome,x.pct,x.saved].map(q).join(','))].join('\n');
+ try{await navigator.clipboard.writeText(csv);$('slmsg').textContent='已複製，可以貼去 Excel'}catch(e){$('slmsg').textContent='瀏覽器唔畀複製'}
+});
+renderLogs();
 const SYS=`你係一位精通時家奇門遁甲（轉盤、拆補法）嘅解盤師，用通行取用神方法。請用香港粵語書面語（繁體中文）回答。
 解盤要求：
 1. 先用一兩句講結論（吉、平、凶，同埋最關鍵嘅原因）。
@@ -212,11 +297,19 @@ const SYS=`你係一位精通時家奇門遁甲（轉盤、拆補法）嘅解盤
 3. 應期：按空亡、馬星、用神落宮地支等推算可能嘅時間。
 4. 實際建議：具體可以點做、要避乜。
 只根據盤面資料推斷，唔好虛構盤上冇嘅星門干。唔確定嘅地方講明。最後一句提醒：術數只供參考，重大決定要結合實際情況。`;
+const STOCK_ASK=`請跟上面嘅股票投資方法解盤：
+1. 開頭講結論：進取、觀望定保守，同最關鍵嘅兩三個原因。
+2. 逐宮分析自己宮、股票宮、回報宮嘅星門神，有冇成組合（包括差一個條件嘅近似組合），同空亡、入墓、擊刑、門迫。
+3. 三宮生克：生門宮同日干宮、時干宮同日干宮。
+4. 戊（本金）安唔安全，開門睇大市或公司狀況，馬星睇變動快慢。
+5. 應期：幾時較可能有升跌或者適合入市、出貨。
+6. 實際做法：注碼大細、短線定長線、要留意乜嘢風險。
+程式計分只係參考，如果你判斷唔同，講清楚原因。`;
 function resetAI(){$('aimsg').textContent=''}
 $('askcopy').addEventListener('click',async()=>{
  if(!last)return;
  const q=$('q').value.trim()||'（未有具體問題，請按事類作整體分析）';
- const txt=`${SYS}\n\n【問題】${q}\n【事類】${$('cat').value}\n\n【盤面】\n${Qimen.toText(last)}\n\n【用神與格局（程式標記）】\n${QimenRules.toText(ana,last)}`;
+ const txt=`${SYS}\n\n【問題】${q}\n【事類】${$('cat').value}\n${stockLine()}\n【盤面】\n${Qimen.toText(last)}\n\n【用神與格局（程式標記）】\n${QimenRules.toText(ana,last)}`+(isStock()&&sa?`\n\n【股票投資方法】\n${QimenStock.METHOD}\n\n${QimenStock.toText(sa)}\n\n${STOCK_ASK}`:'');
  try{await navigator.clipboard.writeText(txt);$('aimsg').textContent='已複製，可以貼去 AI 對話。'}catch(e){$('aimsg').textContent='瀏覽器唔畀複製。'}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
