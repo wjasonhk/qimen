@@ -81,6 +81,8 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 .vd b{font:900 clamp(30px,5vw,42px)/1 "Noto Serif TC",serif}
 .vd b.v1{color:var(--red)}.vd b.v2{color:var(--mute)}.vd b.v3{color:var(--blue)}
 .vd span{color:var(--mute)}
+.vd div{display:grid;gap:2px}.vd small{color:var(--mute);font-size:14px}
+.rs em{font-style:normal;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:6px}
 .sp{display:grid;grid-template-columns:5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .sp b{font-family:"Noto Serif TC",serif}
 .rs{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:3px 0;border-bottom:1px dotted var(--line)}
@@ -89,7 +91,8 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 .p.r-self{box-shadow:inset 0 0 0 3px var(--blue)}.p.r-self .role{background:var(--blue)}
 .p.r-stock{box-shadow:inset 0 0 0 3px var(--ink)}.p.r-stock .role{background:var(--ink);color:var(--bg)}
 .p.r-ret{box-shadow:inset 0 0 0 3px var(--red)}.p.r-ret .role{background:var(--red)}
-.p.r-self.r-stock .role,.p.r-self.r-ret .role,.p.r-stock.r-ret .role{background:var(--mute);color:#fff}
+.p.r-pian{box-shadow:inset 0 0 0 3px #b8860b}.p.r-pian .role{background:#b8860b}
+.p.r-self.r-stock .role,.p.r-self.r-ret .role,.p.r-stock.r-ret .role,.p.r-self.r-pian .role,.p.r-stock.r-pian .role{background:var(--mute);color:#fff}
 .lg{width:100%;border-collapse:collapse;font-size:14px}
 .lg th,.lg td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 .lg select,.lg input{min-height:36px;padding:4px 6px;font-size:14px}
@@ -155,7 +158,7 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 <div id="spal"></div>
 <h3>計分明細</h3>
 <div id="sreason"></div>
-<p class="note">日干宮＝自己，時干宮＝股票，生門宮＝回報；再睇戊（本金）、開門（大市／公司）、馬星。口訣組合每個 ±2 分；星門神逐個加減；空亡、入墓、擊刑、門迫各 −1；三宮生克、旺衰、伏吟反吟另計。總分 +2 或以上進取，−2 或以下保守，其餘觀望。術數只作參考，入市要配合基本面同止蝕。</p>
+<p class="note">日干宮＝自己，時干宮＝股票，生門宮＝正財回報（中長線），傷門宮＝偏財（短炒）；再睇戊（本金）、開門（大市／公司）、馬星。口訣組合每個 ±2 分；星門神逐個加減；空亡、入墓、擊刑、門迫各 −1；三宮生克、旺衰、伏吟反吟另計。總分 +2 或以上進取，−2 或以下保守，其餘觀望。傷門偏財係補充派別睇法，傷門亦主傷損，短炒一定要設止蝕。術數只作參考，入市要配合基本面同止蝕。</p>
 <div class="btns"><button type="button" id="slog">記錄呢次判斷</button></div>
 <h3>問事記錄</h3>
 <p class="note" id="sstat"></p>
@@ -249,24 +252,27 @@ let sa=null;
 const VCLS={進取:'v1',觀望:'v2',保守:'v3'};
 function renderStock(){
  const on=isStock();$('ssec').hidden=!on;$('stkrow').hidden=!on;
- document.querySelectorAll('#board .p').forEach(el=>{el.classList.remove('r-self','r-stock','r-ret');el.querySelector('.role')?.remove()});
+ document.querySelectorAll('#board .p').forEach(el=>{el.classList.remove('r-self','r-stock','r-ret','r-pian');el.querySelector('.role')?.remove()});
  if(!on||!last){sa=null;return}
  sa=QimenStock.analyse(last);
  const tagMap={};
  for(const p of sa.palaces){const el=document.querySelector(`#board .p[data-p="${p.palace}"]`);if(!el)continue;el.classList.add('r-'+p.key);(tagMap[p.palace]=tagMap[p.palace]||[]).push(p.role)}
  for(const [p,r] of Object.entries(tagMap)){const el=document.querySelector(`#board .p[data-p="${p}"]`);const t=document.createElement('span');t.className='role';t.textContent=r.join('・');el.appendChild(t)}
- $('svd').innerHTML=`<b class="${VCLS[sa.verdict]}">${sa.verdict}</b><span>總分 ${sa.score>0?'+':''}${sa.score}</span>`;
+ const sg=v=>(v>0?'+':'')+v;
+ $('svd').innerHTML=`<div><small>中長線（生門正財）</small><b class="${VCLS[sa.verdict]}">${sa.verdict}</b><span>${sg(sa.score)} 分</span></div><div><small>短炒（傷門偏財）</small><b class="${VCLS[sa.shortVerdict]}">${sa.shortVerdict}</b><span>${sg(sa.shortScore)} 分</span></div>`;
  $('spal').innerHTML=sa.palaces.map(p=>`<div class="sp"><b>${p.role}宮</b><span>${p.label}落${p.name}：${p.star}・${p.door}・${p.god}，天盤${p.heaven}／地盤${p.earth}${p.season?`，${p.season}`:''}${p.horse?'，馬星':''}`+
   (p.combos.length?'<br>'+p.combos.map(k=>`<span class="${k.good?'ok':'bad'}">成「${k.name}」（${k.text}）</span>`).join('、'):'')+
   (p.partial.length?`<br><span class="note">近似：${p.partial.map(k=>`${k.name}（缺${k.miss}）`).join('、')}</span>`:'')+
+  (p.pairs&&p.pairs.length?'<br>'+p.pairs.map(q=>`<span class="${q.pt>0?'ok':'bad'}">${q.text}（${q.pt>0?'吉':'凶'}）</span>`).join('、'):'')+
   (p.defects.length?'<br>'+p.defects.map(d=>`<span class="bad">${d}</span>`).join('、'):'')+
   (p.symbols.length?`<br><span class="note">${p.symbols.join('；')}</span>`:'')+`</span></div>`).join('')+
-  `<div class="sp"><b>生克</b><span>生門宮對日干宮：${sa.relation.ret}；時干宮對日干宮：${sa.relation.stock}</span></div>`+
+  `<div class="sp"><b>生克</b><span>生門宮對日干宮：${sa.relation.ret}；傷門宮對日干宮：${sa.relation.pian}；時干宮對日干宮：${sa.relation.stock}</span></div>`+
   (sa.ben?`<div class="sp"><b>本金</b><span>戊落${sa.ben.name}：${sa.ben.notes.join('、')||'平穩'}</span></div>`:'')+
   (sa.kai?`<div class="sp"><b>大市</b><span>開門落${sa.kai.name}：${sa.kai.notes.join('、')||'平'}</span></div>`:'')+
   (sa.notes.length?`<div class="sp"><b>動態</b><span>${sa.notes.join('<br>')}</span></div>`:'')+
   (sa.yingqi.length?`<div class="sp"><b>應期</b><span>${sa.yingqi.join('<br>')}</span></div>`:'');
- $('sreason').innerHTML=sa.reasons.map(r=>`<div class="rs"><span>${r.text}</span><i class="${r.pt>0?'ok':'bad'}">${r.pt>0?'+':''}${r.pt}</i></div>`).join('');
+ const SC={both:'兩者',long:'中長線',short:'短炒'};
+ $('sreason').innerHTML=sa.reasons.map(r=>`<div class="rs"><span><em>${SC[r.scope]}</em>${r.text}</span><i class="${r.pt>0?'ok':'bad'}">${r.pt>0?'+':''}${r.pt}</i></div>`).join('');
 }
 const LOGK='qimen-stock-log';
 const logs={get(){try{return JSON.parse(localStorage.getItem(LOGK)||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem(LOGK,JSON.stringify(v))}catch(e){$('slmsg').textContent='呢個瀏覽器存唔到記錄'}}};
@@ -274,19 +280,20 @@ const HIT={進取:'升',保守:'跌',觀望:'橫行'};
 function renderLogs(){
  const L=logs.get();
  const done=L.filter(x=>x.outcome);const hit=done.filter(x=>HIT[x.verdict]===x.outcome).length;
- $('sstat').textContent=L.length?`共 ${L.length} 次，已填結果 ${done.length} 次${done.length?`，判斷同實際相符 ${hit} 次（${Math.round(hit/done.length*100)}%）`:''}。進取對升、保守對跌、觀望對橫行。`:'未有記錄。起完盤㩒「記錄呢次判斷」，之後返嚟填實際升跌，就可以睇準確度。';
- $('slogs').innerHTML=L.length?`<table class="lg"><thead><tr><th>起盤時間</th><th>股票</th><th>判斷</th><th>實際</th><th>幅度%</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${esc(x.time)}</td><td>${esc(x.stock||'—')}</td><td>${x.verdict} ${x.score>0?'+':''}${x.score}</td><td><select data-i="${i}" data-k="outcome" aria-label="實際結果"><option value="">未知</option>${['升','跌','橫行'].map(o=>`<option${x.outcome===o?' selected':''}>${o}</option>`).join('')}</select></td><td><input data-i="${i}" data-k="pct" inputmode="decimal" aria-label="幅度" value="${esc(x.pct||'')}"></td><td><button type="button" data-del="${i}" aria-label="刪除">刪</button></td></tr>`).join('')}</tbody></table>`:'';
+ const sd=done.filter(x=>x.shortVerdict),sh=sd.filter(x=>HIT[x.shortVerdict]===x.outcome).length;
+ $('sstat').textContent=L.length?`共 ${L.length} 次，已填結果 ${done.length} 次${done.length?`，中長線判斷相符 ${hit} 次（${Math.round(hit/done.length*100)}%）`:''}${sd.length?`，短炒判斷相符 ${sh} 次（${Math.round(sh/sd.length*100)}%）`:''}。進取對升、保守對跌、觀望對橫行。`:'未有記錄。起完盤㩒「記錄呢次判斷」，之後返嚟填實際升跌，就可以睇準確度。';
+ $('slogs').innerHTML=L.length?`<table class="lg"><thead><tr><th>起盤時間</th><th>股票</th><th>判斷</th><th>實際</th><th>幅度%</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${esc(x.time)}</td><td>${esc(x.stock||'—')}</td><td>中長 ${x.verdict} ${x.score>0?'+':''}${x.score}${x.shortVerdict?`<br>短炒 ${x.shortVerdict} ${x.shortScore>0?'+':''}${x.shortScore}`:''}</td><td><select data-i="${i}" data-k="outcome" aria-label="實際結果"><option value="">未知</option>${['升','跌','橫行'].map(o=>`<option${x.outcome===o?' selected':''}>${o}</option>`).join('')}</select></td><td><input data-i="${i}" data-k="pct" inputmode="decimal" aria-label="幅度" value="${esc(x.pct||'')}"></td><td><button type="button" data-del="${i}" aria-label="刪除">刪</button></td></tr>`).join('')}</tbody></table>`:'';
 }
 $('slogs').addEventListener('change',e=>{const t=e.target;if(t.dataset.i==null)return;const L=logs.get();L[+t.dataset.i][t.dataset.k]=t.value;logs.set(L);renderLogs()});
 $('slogs').addEventListener('click',e=>{const i=e.target.dataset?.del;if(i==null)return;const L=logs.get();L.splice(+i,1);logs.set(L);renderLogs()});
 $('slog').addEventListener('click',()=>{
  if(!sa||!last)return;const L=logs.get();
- L.unshift({time:last.clockTime.replace(/ \(.*\)$/,''),stock:$('stk').value.trim(),q:$('q').value.trim(),verdict:sa.verdict,score:sa.score,combos:sa.palaces.flatMap(p=>p.combos.map(k=>p.role+':'+k.name)).join(' '),outcome:'',pct:'',saved:new Date().toISOString()});
+ L.unshift({time:last.clockTime.replace(/ \(.*\)$/,''),stock:$('stk').value.trim(),q:$('q').value.trim(),verdict:sa.verdict,score:sa.score,shortVerdict:sa.shortVerdict,shortScore:sa.shortScore,combos:sa.palaces.flatMap(p=>p.combos.map(k=>p.role+':'+k.name)).join(' '),outcome:'',pct:'',saved:new Date().toISOString()});
  logs.set(L);renderLogs();$('slmsg').textContent='已記錄';
 });
 $('scsv').addEventListener('click',async()=>{
  const L=logs.get();const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
- const csv=['起盤時間,股票,問題,判斷,分數,組合,實際,幅度%,記錄時間',...L.map(x=>[x.time,x.stock,x.q,x.verdict,x.score,x.combos,x.outcome,x.pct,x.saved].map(q).join(','))].join('\n');
+ const csv=['起盤時間,股票,問題,中長線判斷,中長線分數,短炒判斷,短炒分數,組合,實際,幅度%,記錄時間',...L.map(x=>[x.time,x.stock,x.q,x.verdict,x.score,x.shortVerdict,x.shortScore,x.combos,x.outcome,x.pct,x.saved].map(q).join(','))].join('\n');
  try{await navigator.clipboard.writeText(csv);$('slmsg').textContent='已複製，可以貼去 Excel'}catch(e){$('slmsg').textContent='瀏覽器唔畀複製'}
 });
 renderLogs();
@@ -298,9 +305,10 @@ const SYS=`你係一位精通時家奇門遁甲（轉盤、拆補法）嘅解盤
 4. 實際建議：具體可以點做、要避乜。
 只根據盤面資料推斷，唔好虛構盤上冇嘅星門干。唔確定嘅地方講明。最後一句提醒：術數只供參考，重大決定要結合實際情況。`;
 const STOCK_ASK=`請跟上面嘅股票投資方法解盤：
-1. 開頭講結論：進取、觀望定保守，同最關鍵嘅兩三個原因。
-2. 逐宮分析自己宮、股票宮、回報宮嘅星門神，有冇成組合（包括差一個條件嘅近似組合），同空亡、入墓、擊刑、門迫。
-3. 三宮生克：生門宮同日干宮、時干宮同日干宮。
+1. 開頭分開講兩個結論：中長線（以生門正財為主）同短炒（以傷門偏財為主），各自係進取、觀望定保守，同最關鍵嘅兩三個原因。
+2. 逐宮分析自己宮、股票宮、回報宮（生門）、偏財宮（傷門）嘅星門神，有冇成組合（包括差一個條件嘅近似組合），同空亡、入墓、擊刑、門迫。
+3. 生克：生門宮同日干宮、傷門宮同日干宮、時干宮同日干宮；傷門有冇得宮生或者門迫，宮內奇儀吉凶格（例如壬加戊小蛇化龍）。
+   要講明傷門偏財係補充派別睇法，傷門亦主傷損，短炒一定要提醒止蝕位。
 4. 戊（本金）安唔安全，開門睇大市或公司狀況，馬星睇變動快慢。
 5. 應期：幾時較可能有升跌或者適合入市、出貨。
 6. 實際做法：注碼大細、短線定長線、要留意乜嘢風險。
