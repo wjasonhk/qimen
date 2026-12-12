@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="奇門">
+<title>易經占卜</title>
+<meta name="claude:search" content="易經擲銀占卜起卦：手動輸入每次擲三個銀嘅正反，或者由程式自動擲，或者用梅花易數按時間起卦，即刻排出本卦、變卦、互卦同動爻，按朱熹取辭法標出睇邊句卦辭爻辭，再請 AI 解卦。可以加到手機主畫面，有占卜紀錄。又名六十四卦、金錢卦、周易占卜。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14130f);--ink:light-dark(#1b1a17,#efe9dc);--mute:light-dark(#6b665c,#a39c8c);--line:light-dark(#d9d3c5,#3a362e);--red:light-dark(#c8102e,#ff5a6e);--blue:light-dark(#24407a,#8fb0ff);--panel:light-dark(#f4f1ea,#1f1d18);--cell:light-dark(#fffdf8,#1a1814)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+main{max-width:1240px;margin:0 auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,380px) minmax(0,1fr)}}
+h1{font:900 clamp(32px,5vw,48px)/1.05 "Noto Serif TC",serif;margin:0 0 4px}
+header{max-width:1240px;margin:0 auto 8px}
+header p{margin:0;color:var(--mute)}
+nav{display:flex;gap:18px;margin-bottom:12px;font-size:15px}
+nav a{color:var(--mute);text-decoration:none;padding:4px 0}
+nav a[aria-current]{color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
+.ctl{display:grid;gap:14px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--cell);padding:0 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--cell)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.lines{display:grid;gap:6px}
+.ln{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.4em;gap:8px;align-items:center}
+.ln b{font:700 16px "Noto Serif TC",serif}
+.ln.next b{color:var(--red)}
+.ln select{min-height:40px;padding:6px 8px}
+.coins{display:flex;gap:3px;justify-content:end}
+.coin{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 "Noto Sans TC",sans-serif;border:1.5px solid var(--ink)}
+.coin.h{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.msg{color:var(--red)}
+.out{display:grid;gap:22px;align-content:start}
+.figs{display:flex;gap:clamp(16px,5vw,48px);align-items:center;flex-wrap:wrap;max-width:680px}
+.fig{display:grid;gap:8px;justify-items:center;text-align:center}
+.fig .nm{font:900 clamp(22px,4vw,30px)/1.1 "Noto Serif TC",serif}
+.fig .sub{font-size:13px;color:var(--mute)}
+.fig.sm .nm{font-size:20px}
+.gua{display:grid;gap:clamp(6px,1.2vw,9px);width:clamp(110px,22vw,150px)}
+.fig.sm .gua{width:84px;gap:5px}
+.yao{display:grid;grid-template-columns:1fr 1.6em;align-items:center;gap:6px}
+.bar{height:clamp(12px,2.4vw,16px);display:flex;gap:18%}
+.fig.sm .bar{height:9px}
+.bar i{flex:1;background:var(--ink);border-radius:2px}
+.yao.mv .bar i{background:var(--red)}
+.yao em{font-style:normal;color:var(--red);font-weight:700;font-size:15px}
+.arrow{font-size:28px;color:var(--mute)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;max-width:680px}
+dt{color:var(--mute)}dd{margin:0}
+h2{font:900 clamp(24px,3.4vw,32px)/1.1 "Noto Serif TC",serif;margin:8px 0}
+section{max-width:680px;border-top:2px solid var(--ink);padding-top:12px}
+.turn{white-space:pre-wrap;background:var(--panel);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:16px}
+.turn.q{background:none;border-left:3px solid var(--blue);border-radius:0;padding:4px 12px;color:var(--mute)}
+.hist{display:grid;gap:0}
+.hist button{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0;gap:10px}
+.hist small{color:var(--mute)}
+.empty{color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<nav><a id="navq" href="index.html">奇門起盤</a><a href="#" aria-current="page">易經占卜</a></nav>
+<h1>易經占卜</h1>
+<p>擲銀起卦　梅花時間起卦　本卦・變卦・互卦</p>
+</header>
+<main>
+<div class="ctl">
+<label>問題<textarea id="q" placeholder="例如：今次搬屋順唔順利？"></textarea></label>
+<div class="seg" role="group" aria-label="起卦方法"><button type="button" id="mCoin" aria-pressed="true">擲銀起卦</button><button type="button" id="mTime" aria-pressed="false">時間起卦</button></div>
+<div id="pCoin" class="ctl">
+<p class="note">每次擲三個銀，由初爻擲起，擲六次。可以自己擲完揀結果，或者㩒「擲一爻」由程式代擲。</p>
+<div class="lines" id="lines"></div>
+<div class="btns"><button type="button" class="go" id="toss1">擲一爻</button><button type="button" id="toss6">一次擲六爻</button></div>
+<div class="btns"><button type="button" id="clear">清除重擲</button></div>
+<p class="note">三正＝老陽（9，動）　三反＝老陰（6，動）<br>一正二反＝陽（7）　二正一反＝陰（8）</p>
+</div>
+<div id="pTime" class="ctl" hidden>
+<div class="row">
+<label>日期<input type="date" id="date"></label>
+<label>時間<input type="time" id="time"></label>
+</div>
+<div class="btns"><button type="button" id="now">而家</button><button type="button" class="go" id="castT">起卦</button></div>
+<p class="note">梅花易數：年支數＋農曆月＋農曆日除八得上卦，再加時支數除八得下卦，總數除六得動爻。23:00 起當翌日子時。</p>
+</div>
+<p class="msg" id="msg" role="status"></p>
+</div>
+<div class="out">
+<div id="empty" class="empty">起好卦就會喺度顯示本卦、變卦同動爻。</div>
+<div id="res" hidden>
+<div class="figs" id="figs"></div>
+<dl id="info" style="margin-top:18px"></dl>
+<div class="btns" style="max-width:680px;margin-top:14px"><button type="button" id="copy">複製卦象文字</button></div>
+</div>
+<section id="ai" hidden>
+<h2>AI 解卦</h2>
+<div class="btns" id="claudeBox" hidden><button type="button" class="go" id="ask">請 Claude 解卦</button></div>
+<div id="ans" aria-live="polite"></div>
+<form id="ff" hidden><label>追問<textarea id="fq" placeholder="例如：幾時會有轉機？"></textarea></label><div class="btns"><button type="submit">追問</button></div></form>
+<p class="note" id="copyNote">㩒下面個掣複製成個解卦指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/9wEmYyvahRNirMb5c1ScGh">Claude 版本</a>解卦。</p>
+<div class="btns" style="margin-top:8px"><button type="button" id="askcopy">複製解卦指示</button></div>
+<p class="note" id="aimsg" role="status"></p>
+</section>
+<section>
+<h2>占卜紀錄</h2>
+<div class="hist" id="hist"></div>
+</section>
+</div>
+</main>
+</div>
+<script src="lunar.js"></script>
+<script src="yijing.js"></script>
+<script>
+{
+const Y=window.Yijing,$=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const OPTS=[['','未擲'],[9,'三正　老陽 9'],[8,'二正一反　陰 8'],[7,'一正二反　陽 7'],[6,'三反　老陰 6']];
+const POSN=['初爻','二爻','三爻','四爻','五爻','上爻'];
+let vals=Array(6).fill(null),coins=Array(6).fill(null),mode='coin',cur=null,meta=null;
+// 六行，上爻喺最上
+$('lines').innerHTML=[5,4,3,2,1,0].map(i=>`<div class="ln" id="ln${i}"><b>${POSN[i]}</b><select id="s${i}" aria-label="${POSN[i]}">${OPTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select><span class="coins" id="c${i}"></span></div>`).join('');
+const nextIdx=()=>vals.findIndex(v=>v==null);
+const paint=()=>{
+ const n=nextIdx();
+ for(let i=0;i<6;i++){$('s'+i).value=vals[i]??'';$('ln'+i).classList.toggle('next',i===n);$('c'+i).innerHTML=coins[i]?coins[i].map(c=>`<span class="coin${c?' h':''}">${c?'正':'反'}</span>`).join(''):''}
+ $('toss1').disabled=$('toss6').disabled=n<0;
+ $('toss1').textContent=n<0?'六爻已齊':`擲${POSN[n]}`;
+};
+for(let i=0;i<6;i++)$('s'+i).addEventListener('change',e=>{vals[i]=e.target.value?+e.target.value:null;coins[i]=null;paint();tryCast()});
+const tossOne=()=>{const n=nextIdx();if(n<0)return;const t=Y.toss();vals[n]=t.value;coins[n]=t.coins;paint();tryCast()};
+$('toss1').addEventListener('click',tossOne);
+$('toss6').addEventListener('click',()=>{while(nextIdx()>=0)tossOne()});
+$('clear').addEventListener('click',()=>{vals=Array(6).fill(null);coins=Array(6).fill(null);paint();hideRes()});
+const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function tryCast(){
+ if(nextIdx()>=0){hideRes();return}
+ meta={method:'擲銀起卦'+(coins.every(Boolean)?'（程式代擲）':coins.some(Boolean)?'（部分程式代擲）':'（手動輸入）'),time:stamp(new Date())};
+ show(Y.reading(vals.slice()),true);
+}
+const setMode=m=>{mode=m;$('mCoin').setAttribute('aria-pressed',m==='coin');$('mTime').setAttribute('aria-pressed',m==='time');$('pCoin').hidden=m!=='coin';$('pTime').hidden=m!=='time';hideRes();if(m==='coin')tryCast()};
+$('mCoin').addEventListener('click',()=>setMode('coin'));$('mTime').addEventListener('click',()=>setMode('time'));
+const setNow=()=>{const d=new Date();$('date').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('time').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`};
+setNow();
+const castTime=()=>{
+ if(!$('date').value||!$('time').value){$('msg').textContent='請填日期同時間';return}
+ const [y,m,d]=$('date').value.split('-').map(Number),[h,mi]=$('time').value.split(':').map(Number);
+ try{meta={method:'梅花易數時間起卦',time:`${$('date').value} ${$('time').value}`};show(Y.plumTime({year:y,month:m,day:d,hour:h,minute:mi}),true);$('msg').textContent=''}catch(e){$('msg').textContent='起卦失敗：'+e.message}
+};
+$('now').addEventListener('click',()=>{setNow();castTime()});$('castT').addEventListener('click',castTime);
+function hideRes(){cur=null;$('res').hidden=true;$('ai').hidden=true;$('empty').hidden=false;resetAI()}
+const figure=(h,vs,label,sm)=>`<div class="fig${sm?' sm':''}"><div class="sub">${label}</div><div class="gua" aria-label="${h.full}">${[5,4,3,2,1,0].map(i=>{const mv=vs&&Y.VAL[vs[i]].move;return `<div class="yao${mv?' mv':''}"><div class="bar">${h.bits[i]==='1'?'<i></i>':'<i></i><i></i>'}</div><em>${mv?Y.VAL[vs[i]].mark:''}</em></div>`}).join('')}</div><div class="nm">${h.full}</div><div class="sub">第${h.no}卦　上${h.upper.n}下${h.lower.n}</div></div>`;
+function show(r,save){
+ cur=r;resetAI();
+ $('figs').innerHTML=figure(r.ben,r.vals,'本卦')+(r.bian?'<span class="arrow" aria-hidden="true">→</span>'+figure(r.bian,null,'變卦'):'')+figure(r.hu,null,'互卦',true);
+ const rows=[['起卦',`${meta.method}，${meta.time}`],['六爻',r.lines.map(l=>`${l.yao} ${l.value}${l.move?'動':''}`).join('　')],['動爻',r.moving.length?r.moving.map(i=>r.lines[i].yao).join('、'):'無，六爻皆靜'],['變卦',r.bian?r.bian.full:'無'],['取辭重點',r.focus]];
+ if(r.plum)rows.push(['起卦算式',r.plum.calc],['體用',Y.tyText(r.plum)]);
+ $('info').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ $('res').hidden=false;$('ai').hidden=false;$('empty').hidden=true;
+ if(save){saveHist(r);if(innerWidth<900)$('res').scrollIntoView({behavior:'smooth'})}
+}
+// 紀錄
+const HK='yijing-history';
+const hget=()=>{try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return[]}};
+const hset=v=>{try{localStorage.setItem(HK,JSON.stringify(v.slice(0,40)))}catch(e){}};
+function saveHist(r){const h=hget();h.unshift({q:$('q').value.trim(),vals:r.vals,plum:!!r.plum,meta,t:Date.now(),
+ ...(r.plum?{dt:$('date').value+' '+$('time').value}:{})});hset(h);renderHist()}
+function renderHist(){
+ const h=hget();
+ $('hist').innerHTML=h.length?h.map((x,i)=>{const r=Y.reading(x.vals);return `<button type="button" data-i="${i}"><span>${x.q||'（未填問題）'}<br><small>${r.ben.full}${r.bian?' → '+r.bian.full:''}</small></span><small>${x.meta.time}</small></button>`}).join(''):'<p class="empty">未有紀錄。</p>';
+}
+$('hist').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-i]');if(!b)return;const x=hget()[+b.dataset.i];if(!x)return;
+ $('q').value=x.q;meta=x.meta;
+ if(x.plum){setMode('time');const [d,t]=x.dt.split(' ');$('date').value=d;$('time').value=t;const [y,m,dd]=d.split('-').map(Number),[hh,mi]=t.split(':').map(Number);show(Y.plumTime({year:y,month:m,day:dd,hour:hh,minute:mi}),false)}
+ else{setMode('coin');vals=x.vals.slice();coins=Array(6).fill(null);paint();show(Y.reading(vals),false)}
+ scrollTo({top:0,behavior:'smooth'});
+});
+$('copy').addEventListener('click',async()=>{if(!cur)return;try{await navigator.clipboard.writeText(`問題：${$('q').value.trim()||'（未填）'}\n起卦：${meta.method}，${meta.time}\n${Y.toText(cur)}`);$('msg').textContent='已複製'}catch(e){$('msg').textContent='瀏覽器唔畀複製'}});
+// AI 解卦
+const SYS=`你係一位精通《周易》嘅解卦師，熟悉卦辭、爻辭、彖傳、象傳同朱熹《易學啟蒙》取辭法，亦識梅花易數體用。請用香港粵語書面語（繁體中文）回答。
+解卦要求：
+1. 先用一兩句講結論（吉、平、凶，同埋最關鍵嘅原因）。
+2. 引用相關原文：本卦卦辭，按「取辭重點」引對應嘅爻辭（有變卦就引變卦卦辭），每句原文後面用白話解釋。
+3. 結合問題分析：本卦代表現況，變卦代表發展同結果，互卦代表過程中隱藏嘅因素；動爻係事情嘅關鍵。如果係梅花易數起卦，再用體用生克判斷。
+4. 時機同建議：可能嘅應期或轉機，具體可以點做、要避乜。
+只根據提供嘅卦象推斷，唔好改動卦名同爻位。唔確定嘅地方講明。最後一句提醒：占卜只供參考，重大決定要結合實際情況。`;
+const prompt=()=>`【問題】${$('q').value.trim()||'（未有具體問題，請作整體運勢分析）'}\n【起卦】${meta.method}，${meta.time}\n\n【卦象】\n${Y.toText(cur)}`;
+$('askcopy').addEventListener('click',async()=>{if(!cur)return;try{await navigator.clipboard.writeText(SYS+'\n\n'+prompt());$('aimsg').textContent='已複製，可以貼去 AI 對話。'}catch(e){$('aimsg').textContent='瀏覽器唔畀複製。'}});
+let chat=[],busy=false,ctrl=null;
+const sampleP=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+sampleP.then(s=>{if(s){$('claudeBox').hidden=false;$('copyNote').textContent='用唔到 Claude 嘅時候（例如喺香港），可以複製解卦指示貼去其他 AI。'}});
+function resetAI(){if(ctrl)ctrl.abort();chat=[];$('ans').textContent='';$('ff').hidden=true;$('aimsg').textContent='';busy=false;$('ask').disabled=false}
+function turn(cls,txt){const d=document.createElement('div');d.className='turn '+cls;d.textContent=txt;$('ans').appendChild(d);return d}
+async function run(userText,showTxt){
+ const s=await sampleP;if(!s||busy)return;
+ busy=true;$('ask').disabled=true;$('aimsg').textContent='';
+ if(showTxt)turn('q',showTxt);
+ chat.push({role:'user',content:userText});
+ const box=turn('a','Claude 正在解卦…');
+ ctrl=new AbortController();
+ try{
+  const r=await s(chat,{modelTier:'complex',cache:false,signal:ctrl.signal,onText:({text})=>{box.textContent=text}});
+  box.textContent=r.text;chat.push({role:'assistant',content:r.text});$('ff').hidden=false;
+  if(r.truncated)$('aimsg').textContent='答案太長被截斷，可以追問「繼續」。';
+ }catch(e){
+  chat.pop();box.remove();
+  $('aimsg').textContent=e.code==='not_granted'?'未允許使用 Claude。':e.code==='rate_limited'?'用得太密，請等一陣再試。':e.name==='AbortError'?'':'解卦失敗：'+(e.message||e.code||e);
+ }finally{busy=false;$('ask').disabled=false}
+}
+$('ask').addEventListener('click',()=>{if(!cur)return;resetAI();run(SYS+'\n\n'+prompt(),'問：'+($('q').value.trim()||'整體運勢'))});
+$('ff').addEventListener('submit',e=>{e.preventDefault();const q=$('fq').value.trim();if(!q)return;$('fq').value='';run(q,'追問：'+q)});
+paint();renderHist();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -25,6 +25,9 @@ main{max-width:1240px;margin:0 auto;display:grid;gap:28px;grid-template-columns:
 h1{font:900 clamp(32px,5vw,48px)/1.05 "Noto Serif TC",serif;margin:0 0 4px}
 header p{margin:0;color:var(--mute)}
 header{max-width:1240px;margin:0 auto 8px}
+nav{display:flex;gap:18px;margin-bottom:12px;font-size:15px}
+nav a{color:var(--mute);text-decoration:none;padding:4px 0}
+nav a[aria-current]{color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
 form{display:grid;gap:14px;align-content:start}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
@@ -80,6 +83,7 @@ section{max-width:640px;border-top:2px solid var(--ink);padding-top:12px}
 <body>
 <div class="band">
 <header>
+<nav><a href="#" aria-current="page">奇門起盤</a><a id="navy" href="yijing.html">易經占卜</a></nav>
 <h1>奇門遁甲起盤</h1>
 <p>時家奇門　轉盤　拆補法　真太陽時</p>
 </header>
