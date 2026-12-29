@@ -88,6 +88,7 @@ button.tb{cursor:pointer}button.tb:focus-visible{outline:3px solid var(--blue)}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
 dt{color:var(--mute)}dd{margin:0}
 .empty{color:var(--mute);font-size:15px}
+.warn{border:2px solid var(--red);border-radius:8px;padding:12px 14px;font-size:15px}.warn b{color:var(--red)}.warn p{margin:4px 0 0}
 .w0{color:var(--w0)}.w1{color:var(--w1)}.w2{color:var(--w2)}.w3{color:var(--w3)}.w4{color:var(--w4)}
 .bz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 6px repeat(2,minmax(0,1fr));border:2px solid var(--ink);background:var(--cell);text-align:center}
 .bz>div{display:grid;grid-template-rows:subgrid;grid-row:span 7;padding:10px 2px;gap:4px;justify-items:center;border-left:1px solid var(--line)}
@@ -143,11 +144,12 @@ button.rb{cursor:pointer}button.rb:focus-visible{outline:3px solid var(--blue)}
 <p class="empty" id="empty">填好出生資料，㩒「排盤」，命盤就會喺度顯示。</p>
 <div id="res" class="out" hidden>
 <p class="msg" id="edge" hidden></p>
+<div class="warn" id="flip" role="status" hidden></div>
 <div class="yr"><button type="button" id="yp" aria-label="上一年">上年</button><div><b id="yb"></b><span id="ys"></span></div><button type="button" id="yn" aria-label="下一年">下年</button></div>
 <div class="bz" id="board"></div>
 <p class="meta" id="meta"></p>
 <section><h2 id="uh"></h2><div id="us"></div></section>
-<section><h2>大運、流年、流月</h2><p class="note">「偏順」即係干支多數屬喜用五行，「多阻」即係多數屬忌。只反映喜忌規則，唔係預測準確度。㩒大運或者流年就會轉盤。</p><h3 id="lh"></h3><div class="run" id="lk"></div><h3 id="yh"></h3><div class="run" id="yt"></div><h3 id="mh"></h3><div class="run six" id="mt"></div></section>
+<section><h2>大運、流年、流月</h2><p class="note">「偏順」即係干支多數屬喜用五行，「多阻」即係多數屬忌。只反映喜忌規則，唔係預測準確度。㩒大運或者流年就會轉盤。</p><h3 id="lh"></h3><div class="run" id="lk"></div><h3 id="yh"></h3><div class="run" id="yt"></div><h3 id="mh"></h3><div class="run six" id="mt"></div><div id="mr"></div></section>
 <section><h2>按事類解盤</h2><label style="max-width:340px">事類<select id="cat"></select></label><div id="an"></div></section>
 <section><h2>相鄰時辰對照</h2><p class="note">出生時間唔肯定嘅話，睇吓前後時辰有邊啲結論一樣，一樣嘅先比較可靠。年、月柱相同，差別主要喺時柱。</p><div class="cmp" id="cmp" style="margin-top:10px"></div><p id="same" class="ln2"></p></section>
 <section>
@@ -182,7 +184,7 @@ $('cat').innerHTML=Object.keys(R.TOPICS).map(k=>`<option>${k}</option>`).join(''
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const FK='bazi-form',SK='ziwei-charts';
 const thisYear=()=>B.yearNow(new Date());
-let lunar=false,cur=null,N=null,per=null,ana=null,year=thisYear();
+let near2=[],flips=[],lunar=false,cur=null,N=null,per=null,ana=null,year=thisYear();
 const setCal=l=>{lunar=l;$('cS').setAttribute('aria-pressed',!l);$('cL').setAttribute('aria-pressed',l);$('rS').hidden=l;$('rL').hidden=!l};
 // 讀取表格日期，農曆會轉陽曆
 const dateOf=()=>{
@@ -216,7 +218,7 @@ function draw(scroll){
   if(d.year<1900||d.year>2100){$('msg').textContent='年份要喺 1900 至 2100 之間';return false}
   syncTz();
   if($('lon').value===''||$('tz').value===''){$('msg').textContent='請填經度同時區';return false}
-  cur=make().c;N=R.natal(cur);year=Math.min(Math.max(year,cur.baziYear),cur.baziYear+110);keep();
+  cur=make().c;N=R.natal(cur);near2=[-120,120].map(k=>make(k).c);year=Math.min(Math.max(year,cur.baziYear),cur.baziYear+110);keep();
   $('res').hidden=false;$('empty').hidden=true;render();compare();
   if(scroll&&innerWidth<900)$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   return true;
@@ -232,6 +234,8 @@ function render(){
  $('yb').textContent=`${year} ${per.yearly.gz}年`;
  $('ys').textContent=`虛齡 ${per.age}，${per.luck?`大運${per.luck.gz}（${per.luck.startYear} 至 ${per.luck.endYear}）`:'未起大運'}`;
  $('yp').disabled=year<=cur.baziYear;$('yn').disabled=year>=cur.baziYear+110;
+ flips=near2.map(x=>R.hourFlip(cur,N,x,year)).filter(Boolean);
+ $('flip').hidden=!flips.length;$('flip').innerHTML=flips.length?`<b>時辰一變，喜忌會相反</b>${flips.map(f=>`<p>${f.text}</p>`).join('')}<p>出生時辰未確定嘅話，唔好靠呢個盤嘅喜忌、偏順或者多阻嚟做決定。肯定時辰就可以唔理。</p>`:'';
  board();use();runs();topic();resetAI();
 }
 function board(){
@@ -258,7 +262,10 @@ function runs(){
  $('yh').textContent=`${from} 至 ${from+n-1} 流年`;
  $('yt').innerHTML=Array.from({length:n},(_,i)=>{const y=from+i;return cell(B.period(cur,y).yearly,y,`${y-cur.baziYear+1} 歲`,`data-y="${y}"`,y===year)}).join('');
  $('mh').textContent=`${year} 年流月（由節氣日起計）`;
- $('mt').innerHTML=per.months.map(m=>cell(m,m.jie,m.from)).join('');
+ const mr=per.months.map(m=>({m,l:R.monthRel(cur,N.u,per,m)}));
+ $('mt').innerHTML=mr.map(({m,l})=>cell(m,m.jie,m.from+l.map(x=>`<br><span class="${tagc[x.stance]}">${x.short}</span>`).join(''))).join('');
+ const hit=mr.filter(x=>x.l.length);
+ $('mr').innerHTML=hit.length?`<h3>流月合局</h3>${hit.map(({m,l})=>l.map(x=>`<p class="ln2"><b>${m.from}起 ${m.gz}月</b>${tg(x.stance)}　${x.text}，${x.wx}氣加強。</p>`).join('')).join('')}<p class="note">合局表示流月令三個地支湊齊，未必真係化成，所以冇計入「偏順」同「多阻」。合局屬忌就要比標籤更小心，屬喜就較有助力。</p>`:'';
 }
 function topic(){
  ana=R.analyse(cur,N,per,$('cat').value);
@@ -291,11 +298,13 @@ const SYS=`你係一位精通子平八字嘅解盤師，用通行方法：月令
 4. 時機：邊幾個節氣月較順，邊幾個月要小心，講原因。
 5. 實際建議：具體可以點做、要避乜。
 感情問題唔好假設伴侶性別。健康只講養生提示，唔好作診斷。唔好預言壽命、死亡或者絕症。財運唔好當成投資建議。
+如果有【時辰警告】，要講清楚邊啲結論只係呢個時辰成立，邊啲前後時辰都一樣。
 只根據提供嘅命盤推斷，唔好改動或者虛構干支、藏干、神煞。唔確定嘅地方講明。最後一句提醒：術數只供參考，重大決定要結合實際情況。`;
-const prompt=()=>`【問題】${$('q').value.trim()||`（未有具體問題，請就${ana.topic}同 ${year} 年運勢作整體分析）`}\n\n【命盤】\n${R.toText(cur,N,per,ana)}`;
+const full=()=>R.toText(cur,N,per,ana)+(flips.length?`\n\n【時辰警告】前後時辰喜忌相反，問事人未必肯定出生時辰。${flips.map(f=>f.text).join('')}`:'');
+const prompt=()=>`【問題】${$('q').value.trim()||`（未有具體問題，請就${ana.topic}同 ${year} 年運勢作整體分析）`}\n\n【命盤】\n${full()}`;
 const cp=async(t,ok)=>{try{await navigator.clipboard.writeText(t);$('aimsg').textContent=ok}catch(e){$('aimsg').textContent='瀏覽器唔畀複製。'}};
 $('askcopy').addEventListener('click',()=>cp(SYS+'\n\n'+prompt(),'已複製，可以貼去 AI 對話。'));
-$('copy').addEventListener('click',()=>cp(R.toText(cur,N,per,ana),'已複製命盤。'));
+$('copy').addEventListener('click',()=>cp(full(),'已複製命盤。'));
 let chat=[],busy=false,ctrl=null;
 const sampleP=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
 sampleP.then(s=>{if(s){$('claudeBox').hidden=false;$('copyNote').textContent='用唔到 Claude 嘅時候（例如喺香港），可以複製解盤指示貼去其他 AI。'}});
