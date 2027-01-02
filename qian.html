@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="fate">
+<title>求籤擲聖杯</title>
+<meta name="claude:search" content="求籤擲聖杯工具：喺畫面搖黃大仙靈籤一百籤，再擲聖杯確認，睇籤詩、仙機同白話解籤；亦可以直接擲聖杯問事，或者輸入喺廟宇求到嘅籤號解籤。白底黑字配朱紅，有求籤紀錄，可以請 AI 解籤。又名求簽、解簽、擲筊、筊杯。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="west.css">
+<style>
+.seg{flex-wrap:wrap}.stage{display:grid;justify-items:center;gap:12px;text-align:center}
+.tube{width:132px;height:212px;position:relative;margin-top:26px}
+.tube i{position:absolute;bottom:40px;width:8px;height:170px;border-radius:4px 4px 0 0;background:light-dark(#d9b77a,#b08d52);border-top:14px solid var(--go);transform-origin:50% 100%}
+.tube .body{position:absolute;inset:52px 0 0;border-radius:10px 10px 16px 16px;background:var(--go);border:3px solid #8a0d20;display:grid;place-items:center;color:#fff;font:900 30px/1.15 "Noto Serif TC",serif;writing-mode:vertical-rl;letter-spacing:.1em}
+.tube .up{bottom:84px;z-index:0}
+.shake{animation:sh .16s linear infinite alternate}@keyframes sh{from{transform:rotate(-9deg) translateY(2px)}to{transform:rotate(9deg) translateY(-6px)}}
+.cups{display:flex;gap:22px;justify-content:center;min-height:132px;align-items:center}
+.cup{width:118px;height:118px}.cup svg{width:100%;height:100%;display:block}.cup.l svg{transform:rotate(-24deg)}.cup.r svg{transform:scaleX(-1) rotate(-24deg)}
+.toss .cup{animation:ts .7s ease-in}.toss .r{animation-delay:.05s}@keyframes ts{0%{transform:translateY(0)}45%{transform:translateY(-70px) rotate(240deg)}100%{transform:translateY(0) rotate(540deg)}}
+.cp-o{fill:var(--go);stroke:#8a0d20}.cp-h{fill:none;stroke:#ffffff66}.cp-f{fill:light-dark(#e6c88f,#c39d5f);stroke:#8a5a1c}.cp-g{fill:none;stroke:#8a5a1c88}
+.say{font:900 30px/1.2 "Noto Serif TC",serif;margin:0}.tr{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.slip{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);border:2px solid var(--ink);border-radius:10px;background:var(--cell);padding:18px}
+@media(min-width:620px){.slip{grid-template-columns:auto minmax(0,1fr);gap:28px;padding:24px 28px}}
+.poem{writing-mode:vertical-rl;font:700 clamp(23px,5.6vw,28px)/1.75 "Noto Serif TC",serif;letter-spacing:.1em;margin:auto}.poem span{display:block}
+.slip h2{margin:0 0 6px}.lvl{font:900 22px/1 "Noto Serif TC",serif;display:inline-block;border:2px solid;border-radius:6px;padding:6px 10px;margin-bottom:10px}
+.l0,.l1{color:var(--red)}.l2,.l3{color:var(--ink)}.l4{color:var(--blue)}
+.ln2.hit{background:var(--panel);padding-inline:10px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){.shake,.toss .cup{animation:none}}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<nav><a href="index.html">綜合批算</a><a href="qimen.html">奇門起盤</a><a href="yijing.html">易經占卜</a><a href="ziwei.html">紫微斗數</a><a href="bazi.html">八字命盤</a><a href="liuren.html">大六壬</a><a href="feixing.html">玄空飛星</a><a href="zeri.html">擇日通勝</a><a href="natal.html">占星本命</a><a href="horary.html">卜卦占星</a><a href="tarot.html">塔羅</a><a href="#" aria-current="page">求籤擲杯</a></nav>
+<h1>求籤擲聖杯</h1>
+<p>黃大仙靈籤一百籤　擲杯確認　白話解籤</p>
+</header>
+<main>
+<form id="f" class="ctl">
+<div class="seg" role="group" aria-label="模式"><button type="button" data-m="draw" aria-pressed="true">求籤</button><button type="button" data-m="cast" aria-pressed="false">擲聖杯</button><button type="button" data-m="find" aria-pressed="false">查籤</button></div>
+<p class="note" id="mn"></p>
+<label>問題<textarea id="q"></textarea></label>
+<label id="catL">問邊方面<select id="cat"></select></label>
+<label id="needL">擲杯確認<select id="need"><option value="1">一次聖杯就得</option><option value="3">要連續三次聖杯</option><option value="0">唔擲杯，直接睇籤</option></select></label>
+<label id="noL" hidden>籤號（1 至 100）<input id="no" type="number" inputmode="numeric" min="1" max="100" step="1"></label>
+<label id="tmL" hidden>擲幾多次<select id="tm"><option value="1">一次</option><option value="3">三次</option></select></label>
+<div class="btns"><button type="submit" class="go" id="start"></button></div>
+<p class="msg" id="msg" role="status"></p>
+<h3>紀錄</h3>
+<div id="hist"></div>
+</form>
+<div class="out" id="res">
+<div class="stage" id="stage">
+<div class="tube" id="tube" aria-hidden="true"></div>
+<div class="cups" id="cups" hidden></div>
+<p class="say" id="say" aria-live="polite"></p>
+<p class="note" id="sub"></p>
+<ul class="tr" id="tr"></ul>
+<div class="btns" id="act"></div>
+</div>
+<div id="done" class="out" hidden>
+<div class="slip" id="slip"></div>
+<section><h2>白話解籤</h2><div id="plain"></div></section>
+<section><h2>仙機</h2><p class="note">籤文原有嘅分項斷語，三字一句。你問嗰方面會標出嚟。</p><div id="xian"></div></section>
+</div>
+<section id="ai" hidden>
+<h2 id="aiT">AI 解籤</h2>
+<div class="btns" id="claudeBox" style="margin-top:10px" hidden><button type="button" class="go" id="ask">請 Claude 解籤</button></div>
+<div id="ans" class="read" aria-live="polite"></div>
+<form id="ff" hidden><label>追問<textarea id="fq" placeholder="例如：咁我應該幾時行動？"></textarea></label><div class="btns" style="margin-top:8px"><button type="submit">追問</button></div></form>
+<p class="note" id="copyNote" style="margin-top:10px">㩒下面個掣複製解籤指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/BSJeGxHoimrmd6Ekti1u6S">Claude 版本</a>解籤。</p>
+<div class="btns" style="margin-top:8px"><button type="button" id="askcopy">複製解籤指示</button><button type="button" id="copy">複製文字</button></div>
+<p class="note" id="aimsg" role="status"></p>
+</section>
+<p class="note">籤詩同仙機係傳統籤文，由三個網上版本對過；唔同籤書個別字眼、典故名或者等級會有出入，以廟宇籤紙為準。白話解釋係呢個程式自己寫，唔係廟方批文。求籤只供參考，重大決定要結合實際情況；身體唔舒服要睇醫生。</p>
+</div>
+</main>
+</div>
+<script src="backup.js"></script>
+<script src="qian.js"></script>
+<script src="west.js"></script>
+<script src="qian-page.js"></script>
+</body>
+</html>
