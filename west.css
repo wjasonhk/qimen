@@ -1,0 +1,62 @@
+/* 占星本命、卜卦占星、塔羅三頁共用樣式 */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--e0:light-dark(#c8102e,#ff6b7c);--e1:light-dark(#8a5a1c,#d9a866);--e2:light-dark(#1f7a3d,#6fce8d);--e3:light-dark(#1f56b0,#86b2ff);--bg:light-dark(#ffffff,#14130f);--ink:light-dark(#1b1a17,#efe9dc);--mute:light-dark(#6b665c,#a39c8c);--line:light-dark(#d9d3c5,#3a362e);--red:light-dark(#c8102e,#ff5a6e);--go:#c8102e;--blue:light-dark(#24407a,#8fb0ff);--panel:light-dark(#f4f1ea,#1f1d18);--cell:light-dark(#fffdf8,#1a1814)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+main{max-width:1240px;margin:0 auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+h1{font:900 clamp(32px,5vw,48px)/1.05 "Noto Serif TC",serif;margin:0 0 4px}
+header{max-width:1240px;margin:0 auto 20px}header p{margin:0;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:12px;font-size:15px}
+nav a{color:var(--mute);text-decoration:none;padding:4px 0}
+nav a[aria-current]{color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
+.ctl{display:grid;gap:14px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--cell);padding:0 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:0 6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+details{border-top:1px solid var(--line);padding-top:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+summary::before{content:"＋";margin-right:8px;color:var(--red)}details[open]>summary::before{content:"－"}
+.note{font-size:13px;color:var(--mute);margin:0}.msg{color:var(--red);margin:0}
+.out{display:grid;gap:26px;align-content:start}
+h2{font:900 clamp(24px,3.4vw,32px)/1.1 "Noto Serif TC",serif;margin:8px 0}
+h3{font:700 18px/1.2 "Noto Serif TC",serif;margin:18px 0 6px}
+section{border-top:2px solid var(--ink);padding-top:12px}
+.two{display:grid;gap:10px 32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1080px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.e0{color:var(--e0)}.e1{color:var(--e1)}.e2{color:var(--e2)}.e3{color:var(--e3)}
+.ln2{padding:8px 0;border-bottom:1px solid var(--line);margin:0;font-size:15px}.ln2 b{font-family:"Noto Serif TC",serif}
+.ok{color:var(--red)}.bad{color:var(--blue)}
+.vd{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:12px 0 4px}
+.vd b{font:900 clamp(36px,6vw,52px)/1.1 "Noto Serif TC",serif}.vd span{font-size:17px}
+.v1{color:var(--red)}.v2{color:var(--ink)}.v3{color:var(--blue)}
+/* 星盤圖 */
+.sky{display:grid;gap:10px 28px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:700px){.sky{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.sky svg{width:100%;max-width:560px;display:block;margin:auto;font-family:"Noto Serif TC",serif}
+.sky text{text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.rim{fill:var(--cell);stroke:var(--ink);stroke-width:2}.rg{fill:none;stroke:var(--line)}.hs{stroke:var(--line)}.ax{stroke:var(--ink);stroke-width:1.6}.tk{stroke:var(--mute);stroke-width:.7}
+.sky .sg{font-size:17px;font-weight:700}.sky .sg.e0{fill:var(--e0)}.sky .sg.e1{fill:var(--e1)}.sky .sg.e2{fill:var(--e2)}.sky .sg.e3{fill:var(--e3)}
+.sky .pl{font-size:21px;font-weight:900}.sky .dg{font-size:10.5px;fill:var(--mute)}.sky .hn{font-size:11px;fill:var(--mute)}
+.as{stroke-width:1.2}.as.g{stroke:var(--red)}.as.b{stroke:var(--blue);stroke-dasharray:5 3}
+.pt{width:100%;border-collapse:collapse;font-size:15px}.pt td,.pt th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}.pt th{font-weight:500;font-size:13px;color:var(--mute)}.pt b{font-family:"Noto Serif TC",serif}
+.pt td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line);align-items:center;gap:10px}
+.hr button{border:0;background:none;text-align:left;padding:8px 0}.hr button:last-child{color:var(--mute);padding:0 8px}
+.hr small{color:var(--mute);display:block}
+.turn{white-space:pre-wrap;background:var(--panel);border-radius:8px;padding:14px 16px;margin:12px 0}
+.turn.q{background:none;border-left:3px solid var(--blue);border-radius:0;padding:4px 12px;color:var(--mute)}
+.read{max-width:72ch}.empty{color:var(--mute);font-size:15px}

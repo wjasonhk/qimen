@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="奇門">
+<title>占星本命盤</title>
+<meta name="claude:search" content="西洋占星本命盤加行運工具：輸入出生日期、時間同地點，畫出圓形星盤，列出行星星座、宮位、相位，再按事業、財運、投資、感情等事類解盤，用時間線睇未來十二個月嘅行運。出生時間唔肯定都用得，會列明邊啲資料會變。白底黑字配朱紅。又名出生星盤、星座命盤、natal chart、transit。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="west.css">
+<style>
+.tl{display:grid;gap:0;margin-top:8px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tr p{margin:0;font-size:15px}.tr p b{font-family:"Noto Serif TC",serif}.tr small{color:var(--mute);font-size:13px}
+.bar,.mo{position:relative;height:12px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/12))}
+.mo{height:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--mute);background:var(--bg);padding:4px 0;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--ink)}
+.bar i{position:absolute;top:2px;height:8px;background:var(--mute);border-radius:2px;min-width:3px}.bar i.g{background:var(--red)}.bar i.b{background:var(--blue)}
+.bar u{position:absolute;top:-2px;width:3px;height:16px;background:var(--ink);margin-left:-1px}
+.warn{background:var(--panel);border-radius:8px;padding:12px 16px}.warn p{margin:4px 0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<nav><a href="index.html">奇門起盤</a><a href="yijing.html">易經占卜</a><a href="ziwei.html">紫微斗數</a><a href="bazi.html">八字命盤</a><a href="liuren.html">大六壬</a><a href="feixing.html">玄空飛星</a><a href="zeri.html">擇日通勝</a><a href="#" aria-current="page">占星本命</a><a href="horary.html">卜卦占星</a><a href="tarot.html">塔羅</a></nav>
+<h1>占星本命盤</h1>
+<p>行星、星座、宮位、相位　十二個月行運　按事類解盤</p>
+</header>
+<main>
+<form id="f" class="ctl">
+<label>名稱（可以唔填，只用嚟儲存命盤）<input id="nm" autocomplete="off" placeholder="例如：自己"></label>
+<label>出生日期（陽曆）<input type="date" id="date" min="1900-02-01" max="2100-12-31"></label>
+<label>出生時間準唔準<select id="acc"><option value="1">準確（差幾分鐘內）</option><option value="2">只知大約時段</option><option value="3">完全唔知</option></select></label>
+<label id="L1">出生時間<input type="time" id="time"></label>
+<div class="row" id="L2" hidden><label>最早<input type="time" id="t1"></label><label>最遲<input type="time" id="t2"></label></div>
+<label>出生地點<select id="place"></select></label>
+<details id="more"><summary>更多設定</summary><div class="ctl"><div class="row"><label>經度（東正西負）<input type="number" id="lon" step="0.01" min="-180" max="180"></label><label>緯度（北正南負）<input type="number" id="lat" step="0.01" min="-89" max="89"></label></div>
+<label>時區（UTC+）<input type="number" id="tz" step="0.25" min="-12" max="14"></label>
+<label>宮位制<select id="sys"><option value="P">Placidus（最通行）</option><option value="W">整宮制</option><option value="E">等宮制</option><option value="R">Regiomontanus</option></select></label>
+<p class="note">填出生當地嘅鐘錶時間。西洋占星直接用鐘錶時間加經緯度計，唔使校正真太陽時。</p></div></details>
+<div class="btns"><button type="submit" class="go">排盤</button><button type="button" id="save">儲存命盤</button></div>
+<p class="msg" id="msg" role="status"></p>
+<h3>已儲存命盤</h3>
+<div id="hist"></div>
+<div id="impBox" hidden><h3>由紫微、八字帶入</h3><div id="imp"></div></div>
+</form>
+<div class="out">
+<p class="empty" id="empty">填好出生資料，㩒「排盤」，星盤就會喺度顯示。</p>
+<div id="res" class="out" hidden>
+<div class="warn" id="warn" hidden></div>
+<div class="sky"><div id="wheel"></div><div><table class="pt" id="tab"></table></div></div>
+<p class="note">紅線係順相位（六合、拱），藍虛線係緊相位（刑、沖）。「逆」係逆行。廟、旺係力量順手，陷、弱係要多花力氣。</p>
+<section><h2>性格底色</h2><div class="two"><div id="core"></div><div><h3 style="margin-top:0">四元素</h3><div id="bal"></div><div id="pat"></div></div></div></section>
+<section><h2>按事類解盤</h2><label style="max-width:340px">事類<select id="cat"></select></label><p class="note" id="tn" style="margin-top:8px"></p><div id="an"></div></section>
+<section><h2>行運時間線</h2>
+<div class="row" style="max-width:520px"><label>由邊個月開始<input type="month" id="from" min="1900-03" max="2099-12"></label><label>顯示<select id="flt"><option value="t">同事類有關</option><option value="a">全部</option></select></label></div>
+<p class="note" style="margin:8px 0">行運係天上行星而家嘅位置，同你出生時嘅位置成角度。長條係差 1° 以內嘅時段，黑線係最準嘅日子。紅色順，藍色緊，灰色係合相，好壞睇點用。</p>
+<div id="tl"></div></section>
+<section><h2>本命相位</h2><div class="two" id="asp"></div></section>
+<section>
+<h2>AI 解盤</h2>
+<label>想問乜（可以唔填）<textarea id="q" placeholder="例如：今年應該專注啲乜？"></textarea></label><div class="btns" id="claudeBox" style="margin-top:10px" hidden><button type="button" class="go" id="ask">請 Claude 解盤</button></div>
+<div id="ans" class="read" aria-live="polite"></div>
+<form id="ff" hidden><label>追問<textarea id="fq" placeholder="例如：下半年轉工好唔好？"></textarea></label><div class="btns" style="margin-top:8px"><button type="submit">追問</button></div></form>
+<p class="note" id="copyNote" style="margin-top:10px">㩒下面個掣複製解盤指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/RTGAMfAUhGeTec8uuRm79W">Claude 版本</a>解盤。</p>
+<div class="btns" style="margin-top:8px"><button type="button" id="askcopy">複製解盤指示</button><button type="button" id="copy">複製文字</button></div>
+<p class="note" id="aimsg" role="status"></p>
+</section>
+<p class="note">內容係傳統象意嘅簡化整理，冇準確度驗證，所以唔會計分。解盤指示有出生日期同時間，冇你填嘅名稱。術數只供參考，重大決定要結合實際情況。</p>
+</div>
+</div>
+</main>
+</div>
+<script src="backup.js"></script>
+<script src="lunar.js"></script>
+<script src="astronomy.js"></script>
+<script src="astro.js"></script>
+<script src="natal-rules.js"></script>
+<script src="west.js"></script>
+<script src="natal-page.js"></script>
+</body>
+</html>
