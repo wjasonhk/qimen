@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="奇門">
+<title>卜卦占星</title>
+<meta name="claude:search" content="卜卦占星（Horary）工具：用發問嗰刻嘅時間同地點起星盤，按求財、投資、工作、感情、尋物等事類搵出代表星，睇兩粒星會唔會成相位、有冇阻滯同大約應期，亦可以請 AI 解盤。圓形星盤，白底黑字配朱紅，有問事紀錄。又名時辰占星、卜卦星盤、horary astrology。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="west.css">
+
+</head>
+<body>
+<div class="band">
+<header>
+<nav><a href="index.html">奇門起盤</a><a href="yijing.html">易經占卜</a><a href="ziwei.html">紫微斗數</a><a href="bazi.html">八字命盤</a><a href="liuren.html">大六壬</a><a href="feixing.html">玄空飛星</a><a href="zeri.html">擇日通勝</a><a href="natal.html">占星本命</a><a href="#" aria-current="page">卜卦占星</a><a href="tarot.html">塔羅</a></nav>
+<h1>卜卦占星</h1>
+<p>用發問嗰刻起盤　睇代表星成唔成相位　按事類判斷同應期</p>
+</header>
+<main>
+<form id="f" class="ctl">
+<label>問題<textarea id="q" placeholder="例如：呢份工申請成唔成功？"></textarea></label>
+<label>事類<select id="cat"></select></label>
+<div class="row"><label>日期<input type="date" id="date" min="1900-02-01" max="2100-12-31"></label><label>時間<input type="time" id="time"></label></div>
+<label>你發問時身處地點<select id="place"></select></label>
+<div class="btns"><button type="button" id="now">用而家時間</button><button type="submit" class="go">起盤</button></div>
+<p class="msg" id="msg" role="status"></p>
+<details id="more"><summary>更多設定</summary><div class="ctl"><div class="row"><label>經度（東正西負）<input type="number" id="lon" step="0.01" min="-180" max="180"></label><label>緯度（北正南負）<input type="number" id="lat" step="0.01" min="-89" max="89"></label></div>
+<label>時區（UTC+）<input type="number" id="tz" step="0.25" min="-12" max="14"></label>
+<label>宮位制<select id="sys"><option value="R">Regiomontanus（卜卦傳統）</option><option value="P">Placidus</option><option value="W">整宮制</option></select></label>
+<p class="note">卜卦占星只用七粒傳統行星。一件事只問一次，用你真正想清楚問題嗰刻嘅時間。</p></div></details>
+<h3>問事紀錄</h3>
+<div id="hist"></div>
+</form>
+<div class="out" id="res">
+<section style="border:0;padding:0"><h2 id="th" style="margin-top:0"></h2><p class="note" id="tn"></p><div class="vd" id="vd"></div><div id="why"></div></section>
+<div class="sky"><div id="wheel"></div><div><table class="pt" id="tab"></table></div></div>
+<section><div class="two"><div><h3>代表星</h3><div id="sig"></div></div><div><h3>月亮經過</h3><div id="moon"></div><h3>應期參考</h3><div id="tim"></div></div></div></section>
+<section><h2>呢個盤可唔可以判</h2><div id="rad"></div></section>
+<section>
+<h2>AI 解盤</h2>
+<div class="btns" id="claudeBox" style="margin-top:10px" hidden><button type="button" class="go" id="ask">請 Claude 解盤</button></div>
+<div id="ans" class="read" aria-live="polite"></div>
+<form id="ff" hidden><label>追問<textarea id="fq" placeholder="例如：要點做先會成？"></textarea></label><div class="btns" style="margin-top:8px"><button type="submit">追問</button></div></form>
+<p class="note" id="copyNote" style="margin-top:10px">㩒下面個掣複製解盤指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/HgBEGBb8te7oLGh4vEgZno">Claude 版本</a>解盤。</p>
+<div class="btns" style="margin-top:8px"><button type="button" id="askcopy">複製解盤指示</button><button type="button" id="copy">複製文字</button></div>
+<p class="note" id="aimsg" role="status"></p>
+</section>
+<p class="note">判斷跟 William Lilly 一派嘅通行規則簡化：七粒傳統行星、五種主要相位、廟旺陷弱。「偏向成、有條件、偏向不成」只反映規則傾向，未經驗證。術數只供參考，重大決定要結合實際情況。</p>
+</div>
+</main>
+</div>
+<script src="backup.js"></script>
+<script src="astronomy.js"></script>
+<script src="astro.js"></script>
+<script src="horary-rules.js"></script>
+<script src="west.js"></script>
+<script src="horary-page.js"></script>
+</body>
+</html>

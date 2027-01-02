@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="奇門">
+<title>塔羅</title>
+<meta name="claude:search" content="塔羅占卜工具：七十八張牌，可以喺畫面洗牌抽牌，或者輸入自己實體牌抽到嘅結果，有單張、三張、二選一、關係同凱爾特十字牌陣，顯示正逆位牌義同整體分佈，亦可以請 AI 解牌。白底黑字配朱紅嘅大字牌面，有占卜紀錄。又名 tarot、韋特塔羅。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="west.css">
+<style>
+.deck{display:flex;flex-wrap:wrap;padding-left:18px;row-gap:6px}
+.deck button{width:44px;height:66px;min-height:0;margin-left:-18px;padding:0;border-radius:5px;border:1px solid var(--bg);background:repeating-linear-gradient(45deg,var(--go) 0 4px,#a30c24 4px 8px);transition:transform .15s}
+.deck button:hover,.deck button:focus-visible{transform:translateY(-8px);z-index:1}.deck button[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.deck button{transition:none}}
+.sp{display:grid;gap:14px 12px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.cd{display:grid;gap:6px;align-content:start;text-align:center}.cd>small{font-size:14px;color:var(--mute);min-height:2.9em;display:grid;align-content:end}
+.fc{border:2px solid var(--ink);border-radius:10px;background:var(--cell);aspect-ratio:5/8;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:10px 6px;justify-items:center;max-width:180px;width:100%;margin:auto}
+.fc.rv{transform:rotate(180deg)}.fc.no{border-style:dashed;border-color:var(--line)}
+.fc span{font:700 18px/1.2 "Noto Serif TC",serif}.fc b{font:900 clamp(26px,3.4vw,34px)/1.15 "Noto Serif TC",serif;width:1.1em;overflow-wrap:anywhere;word-break:break-all;align-self:center}.fc em{font-style:normal;font-size:13px;color:var(--mute)}
+.fc.m{background:var(--go);border-color:var(--go)}.fc.m *{color:#fff}
+.cd strong{font-size:15px}
+.man{display:grid;gap:10px}.man>div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:end}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<nav><a href="index.html">奇門起盤</a><a href="yijing.html">易經占卜</a><a href="ziwei.html">紫微斗數</a><a href="bazi.html">八字命盤</a><a href="liuren.html">大六壬</a><a href="feixing.html">玄空飛星</a><a href="zeri.html">擇日通勝</a><a href="natal.html">占星本命</a><a href="horary.html">卜卦占星</a><a href="#" aria-current="page">塔羅</a></nav>
+<h1>塔羅</h1>
+<p>七十八張牌　正逆位　五種牌陣　可以用自己副牌</p>
+</header>
+<main>
+<form id="f" class="ctl">
+<label>問題<textarea id="q" placeholder="例如：我應該點樣處理呢個合作？"></textarea></label>
+<label>牌陣<select id="sp"></select></label>
+<p class="note" id="spn"></p>
+<div class="seg" role="group" aria-label="抽牌方法"><button type="button" id="mA" aria-pressed="true">畫面抽牌</button><button type="button" id="mB" aria-pressed="false">用自己副牌</button></div>
+<label class="chk"><input type="checkbox" id="rv" checked>有逆位</label>
+<div class="btns" id="bA"><button type="button" class="go" id="shuf">洗牌</button><button type="button" id="all">一次過抽晒</button></div>
+<div class="man" id="man" hidden></div>
+<div class="btns" id="bB" hidden><button type="submit" class="go">睇牌義</button></div>
+<p class="msg" id="msg" role="status"></p>
+<h3>占卜紀錄</h3>
+<div id="hist"></div>
+</form>
+<div class="out" id="res">
+<div id="pick"><p id="pn" style="margin:0 0 10px" aria-live="polite"></p><div class="deck" id="deck"></div></div>
+<div class="sp" id="board"></div>
+<div id="done" class="out" hidden>
+<section><h2>逐張睇</h2><div id="mean"></div></section>
+<section><h2>整體</h2><div id="sum"></div></section>
+<section>
+<h2>AI 解牌</h2>
+<div class="btns" id="claudeBox" style="margin-top:10px" hidden><button type="button" class="go" id="ask">請 Claude 解牌</button></div>
+<div id="ans" class="read" aria-live="polite"></div>
+<form id="ff" hidden><label>追問<textarea id="fq" placeholder="例如：第二張牌想提我啲乜？"></textarea></label><div class="btns" style="margin-top:8px"><button type="submit">追問</button></div></form>
+<p class="note" id="copyNote" style="margin-top:10px">㩒下面個掣複製解牌指示，再貼去你用得到嘅 AI 對話。喺英國可以直接用 <a href="https://claude.ai/artifact/LEMoD7Qq5b2vgFZCZixent">Claude 版本</a>解牌。</p>
+<div class="btns" style="margin-top:8px"><button type="button" id="askcopy">複製解牌指示</button><button type="button" id="copy">複製文字</button></div>
+<p class="note" id="aimsg" role="status"></p>
+</section>
+</div>
+<p class="note">牌義係韋特系統（8 力量、11 正義）嘅常見講法。塔羅適合幫你整理諗法，唔係預測；重大決定要結合實際情況。</p>
+</div>
+</main>
+</div>
+<script src="backup.js"></script>
+<script src="tarot.js"></script>
+<script src="west.js"></script>
+<script src="tarot-page.js"></script>
+</body>
+</html>
