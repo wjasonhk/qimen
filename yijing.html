@@ -101,7 +101,7 @@ h3{font:700 19px/1.3 "Noto Serif TC",serif;margin:20px 0 6px}
 <body>
 <div class="band">
 <header>
-<nav><a id="navq" href="index.html">奇門起盤</a><a href="#" aria-current="page">易經占卜</a><a href="ziwei.html">紫微斗數</a><a href="bazi.html">八字命盤</a></nav>
+<nav><a href="index.html">奇門起盤</a><a href="#" aria-current="page">易經占卜</a><a href="ziwei.html">紫微斗數</a><a href="bazi.html">八字命盤</a><a href="liuren.html">大六壬</a><a href="feixing.html">玄空飛星</a><a href="zeri.html">擇日通勝</a></nav>
 <h1>易經占卜</h1>
 <p>擲銀起卦　梅花時間起卦　六爻納甲　卦辭</p>
 </header>
@@ -173,6 +173,7 @@ h3{font:700 19px/1.3 "Noto Serif TC",serif;margin:20px 0 6px}
 </div>
 </main>
 </div>
+<script src="backup.js"></script>
 <script src="lunar.js"></script>
 <script src="yijing.js"></script>
 <script src="liuyao.js"></script>
@@ -254,7 +255,7 @@ $('q').addEventListener('change',()=>{if(cur)upHist({q:$('q').value.trim()})});
 // 紀錄
 const HK='yijing-history';
 const hget=()=>{try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return[]}};
-const hset=v=>{try{localStorage.setItem(HK,JSON.stringify(v.slice(0,40)))}catch(e){}};
+const hset=v=>{try{localStorage.setItem(HK,JSON.stringify(v.slice(0,500)))}catch(e){}};
 function upHist(o){const h=hget(),x=h.find(x=>x.t===hid);if(x){Object.assign(x,o);hset(h);renderHist()}}
 function saveHist(r){const h=hget();hid=Date.now();h.unshift({q:$('q').value.trim(),vals:r.vals,plum:!!r.plum,meta,t:hid,topic:$('topic').value,yong:$('yong').value,
  ...(r.plum?{dt:$('date').value+' '+$('time').value}:{})});hset(h);renderHist()}
@@ -313,6 +314,7 @@ window.claude?.hot?.ready?.(d=>{
  vals=d.vals;coins=d.coins;paint();
 });
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('qimen-restored',renderHist);
 }
 </script>
 </body>
