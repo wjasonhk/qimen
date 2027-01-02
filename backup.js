@@ -15,8 +15,9 @@ const LISTS={
  'horary-history':{n:'卜卦占星紀錄',u:'次',ok:x=>str(x.date)&&str(x.time),id:x=>pick(x,['q','date','time','cat','place']),at:x=>+x.t||0},
  'tarot-history':{n:'塔羅紀錄',u:'次',ok:x=>str(x.sp)&&Array.isArray(x.cards)&&x.cards.length>0&&x.cards.length<=10&&x.cards.every(c=>Array.isArray(c)&&Number.isInteger(c[0])&&c[0]>=0&&c[0]<78&&(c[1]===0||c[1]===1)),id:x=>String(x.t||'')+pick(x,['sp','cards']),at:x=>+x.t||0},
  'zonghe-history':{n:'綜合批算紀錄',u:'次',ok:x=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&/^\d\d:\d\d$/.test(x.time)&&num(x.lon)&&num(x.lat)&&num(x.tz)&&Array.isArray(x.vals)&&x.vals.length===6&&x.vals.every(v=>[6,7,8,9].includes(v))&&Array.isArray(x.cards)&&x.cards.length===3&&x.cards.every(c=>Array.isArray(c)&&Number.isInteger(c[0])&&c[0]>=0&&c[0]<78&&(c[1]===0||c[1]===1)),id:x=>String(x.t||'')+pick(x,['q','date','time']),at:x=>+x.t||0},
+ 'qian-history':{n:'求籤擲杯紀錄',u:'次',ok:x=>(x.q==null||str(x.q))&&(x.dt==null||str(x.dt))&&Array.isArray(x.cups)&&x.cups.length<=3&&x.cups.every(c=>Array.isArray(c)&&c.length===2&&c.every(v=>v===0||v===1))&&(x.k==='cast'?[1,3].includes(x.cups.length):['draw','find'].includes(x.k)&&Number.isInteger(x.no)&&x.no>=1&&x.no<=100),id:x=>String(x.t||'')+pick(x,['k','no','cups']),at:x=>+x.t||0},
  'feixing-houses':{n:'屋盤',u:'個',ok:x=>num(x.yr)&&num(x.dg),id:x=>pick(x,['nm','yr','by','dg','lc','bs','mt2'])}};
-const SETS=['qimen-form','ziwei-form','ziwei-cat','bazi-form','bazi-cat','feixing-form','feixing-top','feixing-cat','liuren-set','zeri-form','natal-form','natal-cat','horary-set','tarot-set','zonghe-set','zonghe-birth'];
+const SETS=['qimen-form','ziwei-form','ziwei-cat','bazi-form','bazi-cat','feixing-form','feixing-top','feixing-cat','liuren-set','zeri-form','natal-form','natal-cat','horary-set','tarot-set','zonghe-set','zonghe-birth','qian-set'];
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const blank=v=>v==null||v===''||isObj(v)&&!Object.keys(v).length;
 // 同一項以呢部機為準，只補返空白欄位（例如之後先填嘅升跌結果）

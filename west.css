@@ -1,4 +1,4 @@
-/* 占星本命、卜卦占星、塔羅三頁共用樣式 */
+/* 占星本命、卜卦占星、塔羅、求籤四頁共用樣式 */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root{color-scheme:light dark;--e0:light-dark(#c8102e,#ff6b7c);--e1:light-dark(#8a5a1c,#d9a866);--e2:light-dark(#1f7a3d,#6fce8d);--e3:light-dark(#1f56b0,#86b2ff);--bg:light-dark(#ffffff,#14130f);--ink:light-dark(#1b1a17,#efe9dc);--mute:light-dark(#6b665c,#a39c8c);--line:light-dark(#d9d3c5,#3a362e);--red:light-dark(#c8102e,#ff5a6e);--go:#c8102e;--blue:light-dark(#24407a,#8fb0ff);--panel:light-dark(#f4f1ea,#1f1d18);--cell:light-dark(#fffdf8,#1a1814)}
 *{box-sizing:border-box;min-width:0}

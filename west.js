@@ -1,4 +1,4 @@
-// 占星本命、卜卦占星、塔羅三頁共用：地點同時區、本機儲存、AI 解盤介面
+// 占星本命、卜卦占星、塔羅、求籤四頁共用：地點同時區、本機儲存、AI 解盤介面
 window.West=(()=>{
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
