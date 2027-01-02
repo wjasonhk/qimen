@@ -50,16 +50,17 @@
     return { pct, grp, self, ling, roots, helps, level, strong: self >= 44 };
   }
 
+  // 建祿睇月支係咪日干嘅祿位，羊刃只論陽干；戊己土生喺辰戌丑未月屬雜氣月，要取藏干透出嘅十神
+  const LU = '寅卯巳午巳午申酉亥子', REN = '卯　午　午　酉　子　';
   function pattern(c) {
-    const m = c.pillars[1], stems = [0, 1, 3].map((i) => c.pillars[i].gan), main = m.hide[0];
-    if (groupOf(main.god) === '比劫') {
-      const yang = '甲丙戊庚壬'.includes(c.day);
-      const name = main.god === '比肩' ? '建祿格' : yang && '卯午酉子'.includes(m.zhi) ? '羊刃格' : '月劫格';
-      return { name, why: `月支${m.zhi}本氣${main.gan}係日主${main.god}`, text: PATTERN[name] };
-    }
-    const out = m.hide.find((h) => stems.includes(h.gan) && groupOf(h.god) !== '比劫') || null;
-    const pick = out || main, name = pick.god + '格';
-    return { name, why: out ? `月支${m.zhi}藏${pick.gan}，透出天干` : `月支${m.zhi}藏干未透，取本氣${main.gan}`, text: PATTERN[name] };
+    const m = c.pillars[1], i = B.GAN.indexOf(c.day), stems = [0, 1, 3].map((k) => c.pillars[k].gan), main = m.hide[0];
+    const fixed = LU[i] === m.zhi ? ['建祿格', `月支${m.zhi}係日主${c.day}嘅祿位`] : REN[i] === m.zhi ? ['羊刃格', `月支${m.zhi}係日主${c.day}嘅羊刃`]
+      : groupOf(main.god) === '比劫' && !'辰戌丑未'.includes(m.zhi) ? ['月劫格', `月支${m.zhi}本氣${main.gan}係日主${main.god}`] : null;
+    if (fixed) return { name: fixed[0], why: fixed[1], text: PATTERN[fixed[0]] };
+    const other = m.hide.filter((h) => groupOf(h.god) !== '比劫'), out = other.find((h) => stems.includes(h.gan));
+    const pick = out || other[0], name = pick.god + '格', mixed = groupOf(main.god) === '比劫';
+    const why = out ? `月支${m.zhi}藏${pick.gan}，透出天干` : mixed ? `月支${m.zhi}係土日主嘅雜氣月，藏干未透，暫取中氣${pick.gan}，格局唔明顯` : `月支${m.zhi}藏干未透，取本氣${main.gan}`;
+    return { name, why, text: PATTERN[name] };
   }
 
   // 用神：扶抑為主，冬夏月兼睇調候。回傳各五行嘅喜忌
@@ -192,6 +193,25 @@
     return B.relations(items).filter((r) => r.idx.some((i) => i > 3) && !(/三/.test(r.kind) && key.includes(r.text.slice(-5))));
   }
 
+  // 流月地支令原局、大運、流年湊齊嘅三合、三會（本身已經齊嘅唔重複計）
+  function monthRel(c, u, per, m) {
+    const base = [...c.pillars, ...[per.luck, per.yearly].filter(Boolean)], items = [...base, Object.assign({}, m, { label: '流月' })];
+    return B.relations(items).filter((r) => (r.kind === '三合' || r.kind === '三會') && r.idx.includes(base.length) && !base.some((x) => x.zhi === m.zhi)).map((r) => {
+      const wx = r.text.slice(-2, -1);
+      return { kind: r.kind, wx, stance: u.stance[WX.indexOf(wx)], short: `${r.kind}${wx}`, text: r.text };
+    });
+  }
+
+  // 同相鄰時辰對比：邊啲五行喜忌倒轉、該年大運流年標籤有冇變
+  function hourFlip(c, N, c2, year) {
+    const a = N.u, b = natal(c2).u, at = (x, y) => WX.filter((_, i) => a.stance[i] === x && b.stance[i] === y);
+    const toBad = at('喜', '忌'), toGood = at('忌', '喜');
+    if (!toBad.length && !toGood.length) return null;
+    const p = B.period(c, year), q = B.period(c2, year), chg = [];
+    for (const k of ['luck', 'yearly']) if (p[k] && q[k]) { const x = tone(a, p[k]).word, y = tone(b, q[k]).word; if (x !== y) chg.push(`${k === 'luck' ? '大運' : year + ' 流年'}由「${x}」變「${y}」`); }
+    return { hour: c2.hourZhi, text: `如果係${c2.hourZhi}時，${[toBad.length ? toBad.join('、') + '由喜變忌' : '', toGood.length ? toGood.join('、') + '由忌變喜' : ''].filter(Boolean).join('，')}${chg.length ? '；' + chg.join('，') : ''}。` };
+  }
+
   const pct = (s) => WX.map((w, i) => `${w}${Math.round(s.pct[i])}%`).join('、');
   function toText(c, N, per, a) {
     const L = [], { s, u } = N, pt = (p) => `${p.gz}（天干${p.ganGod}；地支藏${p.hide.map((h) => h.gan + h.god).join('、')}；${p.stage}；${p.nayin}）`;
@@ -211,10 +231,12 @@
       L.push(`流年：${pt(per.yearly)}`);
       L.push(`運限同原局關係：${flowRel(c, per).map((r) => r.text).join('；') || '無明顯沖合'}`);
       L.push(`流月（節氣月，${per.year} 立春起）：${per.months.map((m) => `${m.from}起${m.gz}${tone(u, m).word}`).join('、')}`);
+      const mr = per.months.flatMap((m) => monthRel(c, u, per, m).map((x) => `${m.from}起${m.gz}月，${x.text}（${x.wx}屬${x.stance}）`));
+      if (mr.length) L.push(`流月合局（只表示地支湊齊，未必真係化成，標籤未計入）：${mr.join('；')}`);
     }
     if (a) { L.push('', `【事類：${a.topic}】`, a.note); for (const x of a.lines) L.push(`${x.b}：${x.t}`); for (const x of a.flow) L.push(`${x.b}：${x.v ? x.v + '。' : ''}${x.t}`); }
     return L.join('\n');
   }
 
-  return { natal, analyse, tone, flowRel, toText, strength, pattern, useful, TOPICS, GOD, DAY, GROUP, groupOf };
+  return { natal, analyse, tone, flowRel, monthRel, hourFlip, toText, strength, pattern, useful, TOPICS, GOD, DAY, GROUP, groupOf };
 });
