@@ -1,6 +1,6 @@
-# 綜合批算同術數工具
+# fate：綜合批算同術數工具
 
-- 網址：https://wjasonhk.github.io/qimen/
+- 網址：https://wjasonhk.github.io/fate/（2027-01-02 由 `/qimen/` 改名；備份檔同 localStorage 項目仍然用 `qimen-` 開頭，唔好改，否則舊記錄讀唔返）
 
 ## 綜合批算（index.html，頭頁）
 
